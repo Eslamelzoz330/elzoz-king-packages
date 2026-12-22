@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>ملك الباقات | Eslam Elzoz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:30px 15px;background:linear-gradient(135deg,#171717,#000);border-bottom:2px solid #c69b37}
+.crown{font-size:48px}
+h1{color:#e4b94f;margin:8px}
+header p{color:#ccc}
+nav{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:15px}
+button{background:#c69b37;color:#111;border:0;border-radius:9px;padding:11px 17px;font-weight:bold;cursor:pointer}
+section{padding:15px;max-width:900px;margin:auto}
+h2{color:#e4b94f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card{background:#191919;border:1px solid #765c26;border-radius:13px;padding:18px;text-align:center}
+.card h3{color:#e4b94f}
+.card p{color:#ddd}
+.contact{text-align:center;background:#191919;padding:22px;margin:20px 0;border-radius:14px}
+footer{text-align:center;padding:20px;color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<div class="crown">👑</div>
+<h1>ملك الباقات</h1>
+<h3>ESLAM ELZOZ</h3>
+<p>عروض الباقات والشحن ملك الباقات</p>
+</header>
+<nav>
+<button onclick="show('Vodafone')">فودافون</button>
+<button onclick="show('Etisalat')">اتصالات</button>
+<button onclick="show('Orange')">أورنج</button>
+<button onclick="show('WE')">WE</button>
+</nav>
+<section>
+<h2 id="title">أهلاً بيك في ملك الباقات</h2>
+<p>اختار الشبكة لمشاهدة العروض المتاحة.</p>
+<div class="grid" id="offers"></div>
+</section>
+<div class="contact">
+<h2>للطلب والاستفسار</h2>
+<p>تواصل مع إسلام الزوز</p>
+<h3 dir="ltr">01029842571</h3>
+<button onclick="window.open('https://wa.me/201029842571')">تواصل واتساب</button>
+</div>
+<footer>© Eslam Elzoz - King Of Packages 👑</footer>
+<script>
+const data={
+Vodafone:["باقات فودافون","استفسر عن أحدث عروض فودافون"],
+Etisalat:["باقات اتصالات","استفسر عن أحدث عروض اتصالات"],
+Orange:["باقات أورنج","استفسر عن أحدث عروض أورنج"],
+WE:["باقات WE","استفسر عن أحدث عروض WE"]
+};
+function show(n){
+document.getElementById('title').textContent=data[n][0];
+document.getElementById('offers').innerHTML=
+`<div class="card"><h3>${n}</h3><p>${data[n][1]}</p><button onclick="window.open('https://wa.me/201029842571')">اطلب عرضك</button></div>`;
+}
+</script>
+</body>
+</html>
