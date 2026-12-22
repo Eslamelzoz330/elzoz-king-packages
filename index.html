@@ -14,7 +14,7 @@ main{max-width:850px;margin:auto;padding:15px}
 button{border:0;border-radius:9px;padding:12px;background:#d5ad52;color:#111;font-weight:bold;cursor:pointer}
 .tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .card,.panel{background:#202020;border:1px solid #555;border-radius:13px;padding:15px;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+..grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} 
 .card h3{color:#e5bd62}
 .price{font-size:25px;color:#e5bd62;font-weight:bold;margin:10px 0}
 input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:8px;background:#111;color:white;border:1px solid #777}
@@ -84,36 +84,55 @@ function say(id,msg){document.getElementById(id).textContent=msg}
 function networkName(v){return ({Vodafone:"فودافون",Etisalat:"اتصالات",Orange:"أورنج",WE:"وي"})[v]||v}
 
 function filterNetwork(n){currentFilter="Vodafone";renderPackages()}
+
 function renderPackages(){
-const list=allPackages.filter(p=>currentFilter==="الكل"||p.network===currentFilter);
+const list=allPackages.filter(p=>p.network==="Vodafone");
 const box=document.getElementById("packages");
 box.innerHTML="";
-if(!list.length){box.textContent="لا توجد عروض متاحة حاليًا.";return}
-list.forEach(p=>{
+
+if(!list.length){
+box.textContent="لا توجد عروض متاحة حاليًا.";
+return;
+}
+
+list.forEach((p,index)=>{
 const card=document.createElement("article");
 card.className="card";
-const h=document.createElement("h3");
-h.textContent=networkName(p.network);
-const n=document.createElement("p");
-n.textContent=p.name;
+
+const number=document.createElement("div");
+number.textContent="باقة رقم "+(index+1);
+number.style="color:#e5bd62;font-size:14px;font-weight:bold";
+
+const amount=document.createElement("div");
+amount.textContent=p.name;
+amount.style="font-size:32px;font-weight:900;color:#fff;margin:12px 0";
+
 const price=document.createElement("div");
-price.className="price";
 price.textContent=p.price+" جنيه";
+price.style="font-size:22px;color:#e5bd62;font-weight:bold";
+
+const duration=document.createElement("div");
+duration.textContent="المدة: شهر";
+duration.style="font-size:14px;color:#ddd;margin:8px 0";
+
 const details=document.createElement("p");
 details.textContent=p.details||"";
+details.style="font-size:12px;color:#bbb;line-height:1.7";
+
 const order=document.createElement("a");
 order.className="order";
 order.textContent="🟢 اطلبها الآن";
-const message=`السلام عليكم، عايز أطلب الباقة دي:\nالشبكة: ${networkName(p.network)}\nاسم الباقة: ${p.name}\nالسعر: ${p.price} جنيه`;
+
+const message=`السلام عليكم، عايز أطلب باقة رقم ${index+1}\nالشبكة: فودافون\nالباقة: ${p.name}\nالسعر: ${p.price} جنيه\nالمدة: شهر`;
 order.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
 order.target="_blank";
 order.rel="noopener";
-card.append(h,n,price,details,order);
+
+card.append(number,amount,price,duration,details,order);
 box.appendChild(card);
 });
 }
-
-async function loadPackages(){
+ loadPackages(){
 const {data,error}=await db.from("packages").select("*").eq("active",true).order("created_at",{ascending:false});
 if(error){say("publicMessage","تعذر تحميل العروض.");return}
 allPackages=data||[];
