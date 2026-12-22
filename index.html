@@ -1,67 +1,264 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090909">
-<title>ملك الباقات | Eslam Elzoz</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:30px 15px;background:linear-gradient(135deg,#171717,#000);border-bottom:2px solid #c69b37}
-.crown{font-size:48px}
-h1{color:#e4b94f;margin:8px}
-header p{color:#ccc}
-nav{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:15px}
-button{background:#c69b37;color:#111;border:0;border-radius:9px;padding:11px 17px;font-weight:bold;cursor:pointer}
-section{padding:15px;max-width:900px;margin:auto}
-h2{color:#e4b94f}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
-.card{background:#191919;border:1px solid #765c26;border-radius:13px;padding:18px;text-align:center}
-.card h3{color:#e4b94f}
-.card p{color:#ddd}
-.contact{text-align:center;background:#191919;padding:22px;margin:20px 0;border-radius:14px}
-footer{text-align:center;padding:20px;color:#aaa}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ملك الباقات | Eslam Elzoz</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+    header{text-align:center;padding:28px 15px;background:linear-gradient(135deg,#171717,#343434);border-bottom:2px solid #d5ad52}
+    h1{color:#e5bd62;margin:0 0 8px;font-size:30px}
+    header p{margin:5px;color:#ddd}
+    main{max-width:850px;margin:auto;padding:18px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:15px 0}
+    button{border:0;border-radius:9px;padding:11px 16px;background:#d5ad52;color:#171717;font-weight:bold;cursor:pointer}
+    button.secondary{background:#333;color:white}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .card,.panel{background:#202020;border:1px solid #555;border-radius:13px;padding:16px;margin:12px 0}
+    .card h3{color:#e5bd62;margin-top:0}
+    .price{font-size:25px;color:#e5bd62;font-weight:bold}
+    input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #777;background:#111;color:white}
+    textarea{min-height:75px}
+    .hidden{display:none}
+    .muted{color:#bbb}
+    .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+    footer{text-align:center;color:#aaa;padding:25px}
+  </style>
 </head>
 <body>
 <header>
-<div class="crown">👑</div>
-<h1>ملك الباقات</h1>
-<h3>ESLAM ELZOZ</h3>
-<p>عروض الباقات والشحن ملك الباقات</p>
+  <h1>👑 ملك الباقات</h1>
+  <p>Eslam Elzoz</p>
+  <p>عروض الباقات والشحن على كل الشبكات</p>
 </header>
-<nav>
-<button onclick="show('Vodafone')">فودافون</button>
-<button onclick="show('Etisalat')">اتصالات</button>
-<button onclick="show('Orange')">أورنج</button>
-<button onclick="show('WE')">WE</button>
-</nav>
-<section>
-<h2 id="title">أهلاً بيك في ملك الباقات</h2>
-<p>اختار الشبكة لمشاهدة العروض المتاحة.</p>
-<div class="grid" id="offers"></div>
-</section>
-<div class="contact">
-<h2>للطلب والاستفسار</h2>
-<p>تواصل مع إسلام الزوز</p>
-<h3 dir="ltr">01029842571</h3>
-<button onclick="window.open('https://wa.me/201029842571')">تواصل واتساب</button>
-</div>
-<footer>© Eslam Elzoz - King Of Packages 👑</footer>
+
+<main>
+  <section id="publicSection">
+    <h2>🔥 أحدث العروض</h2>
+    <div class="tabs">
+      <button onclick="filterNetwork('الكل')">كل الشبكات</button>
+      <button onclick="filterNetwork('Vodafone')">فودافون</button>
+      <button onclick="filterNetwork('Etisalat')">اتصالات</button>
+      <button onclick="filterNetwork('Orange')">أورنج</button>
+      <button onclick="filterNetwork('WE')">وي</button>
+    </div>
+    <div id="packages" class="grid">جاري تحميل العروض...</div>
+    <p id="publicMessage" class="muted"></p>
+    <p style="text-align:center">
+      <a href="https://wa.me/201029842571" style="color:#e5bd62">للطلب عبر واتساب: 01029842571</a>
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>🔐 دخول الإدارة</h2>
+    <div id="loginBox">
+      <input id="email" type="email" placeholder="البريد الإلكتروني">
+      <input id="password" type="password" placeholder="كلمة المرور">
+      <button onclick="login()">دخول</button>
+      <p id="loginMessage" class="muted"></p>
+    </div>
+
+    <div id="adminBox" class="hidden">
+      <h3>إضافة باقة جديدة</h3>
+      <select id="network">
+        <option value="Vodafone">فودافون</option>
+        <option value="Etisalat">اتصالات</option>
+        <option value="Orange">أورنج</option>
+        <option value="WE">وي</option>
+      </select>
+      <input id="name" placeholder="اسم الباقة">
+      <input id="price" type="number" min="0" step="0.01" placeholder="السعر بالجنيه">
+      <textarea id="details" placeholder="تفاصيل الباقة"></textarea>
+      <button onclick="addPackage()">إضافة الباقة</button>
+      <button class="secondary" onclick="logout()">تسجيل الخروج</button>
+      <p id="adminMessage" class="muted"></p>
+      <h3>إدارة الباقات</h3>
+      <div id="adminPackages"></div>
+    </div>
+  </section>
+</main>
+
+<footer>© ملك الباقات - Eslam Elzoz</footer>
+
 <script>
-const data={
-Vodafone:["باقات فودافون","استفسر عن أحدث عروض فودافون"],
-Etisalat:["باقات اتصالات","استفسر عن أحدث عروض اتصالات"],
-Orange:["باقات أورنج","استفسر عن أحدث عروض أورنج"],
-WE:["باقات WE","استفسر عن أحدث عروض WE"]
-};
-function show(n){
-document.getElementById('title').textContent=data[n][0];
-document.getElementById('offers').innerHTML=
-`<div class="card"><h3>${n}</h3><p>${data[n][1]}</p><button onclick="window.open('https://wa.me/201029842571')">اطلب عرضك</button></div>`;
+const SUPABASE_URL = "https://dxgqxheduvfpfkskkkdo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_TnORB-b1dfXlI-M2oBzf9g_ilc7uiNt";
+const ADMIN_ID = "e99a5882-71bc-4255-ab69-ea2c589a5483";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let allPackages = [];
+let currentFilter = "الكل";
+
+function say(id, message) {
+  document.getElementById(id).textContent = message;
 }
+
+function networkName(value) {
+  return ({Vodafone:"فودافون",Etisalat:"اتصالات",Orange:"أورنج",WE:"وي"})[value] || value;
+}
+
+function filterNetwork(network) {
+  currentFilter = network;
+  renderPackages();
+}
+
+function renderPackages() {
+  const list = allPackages.filter(p =>
+    currentFilter === "الكل" || p.network === currentFilter
+  );
+  const box = document.getElementById("packages");
+  if (!list.length) {
+    box.textContent = "لا توجد عروض متاحة حاليًا.";
+    return;
+  }
+  box.innerHTML = "";
+  list.forEach(p => {
+    const card = document.createElement("article");
+    card.className = "card";
+    const heading = document.createElement("h3");
+    heading.textContent = networkName(p.network);
+    const name = document.createElement("p");
+    name.textContent = p.name;
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = p.price + " جنيه";
+    const details = document.createElement("p");
+    details.textContent = p.details || "";
+    card.append(heading,name,price,details);
+    box.appendChild(card);
+  });
+}
+
+async function loadPackages() {
+  const {data,error} = await db.from("packages")
+    .select("*").eq("active",true).order("created_at",{ascending:false});
+  if (error) {
+    say("publicMessage","تعذر تحميل العروض. تأكد من إعدادات قاعدة البيانات.");
+    return;
+  }
+  allPackages = data || [];
+  renderPackages();
+}
+
+async function login() {
+  say("loginMessage","");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  if (error) {
+    say("loginMessage","بيانات الدخول غير صحيحة أو حدث خطأ.");
+    return;
+  }
+  if (data.user.id !== ADMIN_ID) {
+    await db.auth.signOut();
+    say("loginMessage","هذا الحساب غير مصرح له بدخول الإدارة.");
+    return;
+  }
+  showAdmin();
+}
+
+async function showAdmin() {
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("adminBox").classList.remove("hidden");
+  await loadAdminPackages();
+}
+
+async function addPackage() {
+  const payload = {
+    network:document.getElementById("network").value,
+    name:document.getElementById("name").value.trim(),
+    price:Number(document.getElementById("price").value),
+    details:document.getElementById("details").value.trim(),
+    active:true
+  };
+  if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0) {
+    say("adminMessage","اكتب اسم الباقة وسعرًا صحيحًا.");
+    return;
+  }
+  const {error} = await db.from("packages").insert(payload);
+  if (error) {
+    say("adminMessage","لم تتم الإضافة. راجع صلاحيات قاعدة البيانات.");
+    return;
+  }
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("details").value = "";
+  say("adminMessage","تمت إضافة الباقة بنجاح.");
+  await loadAdminPackages();
+  await loadPackages();
+}
+
+async function loadAdminPackages() {
+  const {data,error} = await db.from("packages")
+    .select("*").order("created_at",{ascending:false});
+  if (error) {
+    say("adminMessage","تعذر تحميل باقات الإدارة.");
+    return;
+  }
+  const box = document.getElementById("adminPackages");
+  box.innerHTML = "";
+  (data || []).forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const title = document.createElement("strong");
+    title.textContent = networkName(p.network) + " - " + p.name;
+    const price = document.createElement("p");
+    price.textContent = p.price + " جنيه";
+    const status = document.createElement("p");
+    status.textContent = p.active ? "العرض نشط" : "العرض متوقف";
+    const toggle = document.createElement("button");
+    toggle.className = "secondary";
+    toggle.textContent = p.active ? "إيقاف العرض" : "تشغيل العرض";
+    toggle.onclick = () => togglePackage(p.id,p.active);
+    const del = document.createElement("button");
+    del.textContent = "حذف";
+    del.onclick = () => deletePackage(p.id);
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.append(toggle,del);
+    card.append(title,price,status,actions);
+    box.appendChild(card);
+  });
+}
+
+async function togglePackage(id,active) {
+  const {error} = await db.from("packages").update({active:!active}).eq("id",id);
+  if (error) {
+    say("adminMessage","تعذر تعديل حالة العرض.");
+    return;
+  }
+  await loadAdminPackages();
+  await loadPackages();
+}
+
+async function deletePackage(id) {
+  if (!confirm("هل تريد حذف هذه الباقة؟")) return;
+  const {error} = await db.from("packages").delete().eq("id",id);
+  if (error) {
+    say("adminMessage","تعذر حذف الباقة.");
+    return;
+  }
+  say("adminMessage","تم حذف الباقة.");
+  await loadAdminPackages();
+  await loadPackages();
+}
+
+async function logout() {
+  await db.auth.signOut();
+  document.getElementById("adminBox").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+}
+
+async function checkSession() {
+  const {data} = await db.auth.getSession();
+  const user = data.session && data.session.user;
+  if (user && user.id === ADMIN_ID) await showAdmin();
+}
+
+loadPackages();
+checkSession();
 </script>
 </body>
 </html>
