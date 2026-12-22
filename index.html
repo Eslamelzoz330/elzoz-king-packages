@@ -6,8 +6,39 @@
 <title>ملك الباقات | Eslam Elzoz</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-:root{--gold:#d5ad52;--bg:#101010;--panel:#202020}
+*{box-sizing:border-box}:root{
+--gold:#c49a36;
+--bg:#ffffff;
+--panel:#ffffff;
+}
+body{
+background:#ffffff;
+color:#171717;
+font-family:Arial;
+}
+header{
+background:#111111;
+color:#ffffff;
+border-bottom:3px solid var(--gold);
+}
+h1{color:var(--gold)}
+.card,.panel{
+background:#ffffff;
+color:#171717;
+border:1px solid #dddddd;
+box-shadow:0 3px 12px rgba(0,0,0,.06);
+}
+.card h3,.price{color:#b58a25}
+.sectionTitle{
+background:#111111;
+color:#d5ad52;
+}
+.muted,.small{color:#666666}
+input,select,textarea{
+background:#ffffff;
+color:#111111;
+border:1px solid #cccccc;
+}
 body{margin:0;background:var(--bg);color:white;font-family:Arial}
 header{text-align:center;padding:25px 12px;background:var(--panel);border-bottom:2px solid var(--gold)}
 h1{color:var(--gold);margin:5px}
