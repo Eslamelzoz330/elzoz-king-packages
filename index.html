@@ -132,7 +132,7 @@ card.append(number,amount,price,duration,details,order);
 box.appendChild(card);
 });
 }
- loadPackages(){
+async function loadPackages(){
 const {data,error}=await db.from("packages").select("*").eq("active",true).order("created_at",{ascending:false});
 if(error){say("publicMessage","تعذر تحميل العروض.");return}
 allPackages=data||[];
