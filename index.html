@@ -26,8 +26,7 @@ textarea{min-height:75px}
 </style>
 </head>
 <body>
-<header>
-<h1>👑 ملك الباقات</h1>
+<header><h1 onclick="adminTap()" style="cursor:pointer">👑 ملك الباقات</h1>
 <p>Eslam Elzoz</p>
 <p>عروض الباقات والشحن على كل الشبكات</p>
 </header>
@@ -216,7 +215,23 @@ const {data}=await db.auth.getSession();
 const user=data.session&&data.session.user;
 if(user&&user.id===ADMIN_ID)await showAdmin();
 }
+let adminClicks = 0;
+let adminClickTimer;
 
+function adminTap() {
+  adminClicks++;
+  clearTimeout(adminClickTimer);
+
+  if (adminClicks >= 5) {
+    adminClicks = 0;
+    document.getElementById("adminSection").classList.remove("hidden");
+    return;
+  }
+
+  adminClickTimer = setTimeout(() => {
+    adminClicks = 0;
+  }, 2000);
+  }
 loadPackages();
 checkSession();
 </script>
