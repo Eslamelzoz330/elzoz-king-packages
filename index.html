@@ -64,7 +64,7 @@ textarea{min-height:75px}
 <input id="price" type="number" min="0" placeholder="السعر">
 <textarea id="details" placeholder="تفاصيل الباقة"></textarea>
 <button onclick="addPackage()">إضافة الباقة</button>
-<button class="secondary" onclick="logout()">خروج</button>
+<button class="secondary" onclick="logout()">خروج<document.getElementById("adminSection").classList.add("hidden");/button>
 <p id="adminMessage" class="muted"></p>
 <h3>إدارة الباقات</h3>
 <div id="adminPackages"></div>
