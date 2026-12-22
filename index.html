@@ -54,6 +54,15 @@ textarea{min-height:75px}
 </div>
 
 <div id="packages">جاري تحميل العروض...</div>
+  <div class="separator"></div>
+
+<section id="discountSection">
+  <h2 class="sectionTitle">
+    🔥 خصومات على باقتك الحالية
+    <span>عروض وخصومات خاصة لعملائنا</span>
+  </h2>
+  <div id="discounts">جاري تحميل الخصومات...</div>
+</section>
 <p id="publicMessage" class="muted"></p>
 </section>
 
@@ -107,6 +116,36 @@ textarea{min-height:75px}
 <p id="adminMessage" class="muted"></p>
 
 <hr>
+<h3>🔥 إدارة خصومات الباقات الحالية</h3>
+
+<input id="discountEditId" type="hidden">
+
+<label>اسم الباقة</label>
+<input id="discountName" placeholder="مثلاً: فليكس 300">
+
+<label>السعر قبل الخصم</label>
+<input id="discountOldPrice" type="number" min="0" placeholder="السعر القديم">
+
+<label>السعر بعد الخصم</label>
+<input id="discountNewPrice" type="number" min="0" placeholder="السعر الجديد">
+
+<label>تفاصيل الخصم</label>
+<textarea id="discountDetails" placeholder="تفاصيل العرض"></textarea>
+
+<label>ترتيب العرض</label>
+<input id="discountSort" type="number" value="0">
+
+<div class="actions">
+<button onclick="saveDiscount()">💾 حفظ الخصم</button>
+<button class="secondary" onclick="clearDiscountForm()">إلغاء</button>
+</div>
+
+<p id="discountMessage" class="muted"></p>
+
+<h3>📋 الخصومات المضافة</h3>
+<div id="adminDiscounts"></div>
+
+<hr>
 <h3>📦 إدارة الباقات</h3>
 <div id="adminPackages"></div>
 
@@ -150,6 +189,198 @@ const WHATSAPP="201029842571";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let allPackages=[];
+  
+let allDiscounts=[];
+
+async function loadDiscounts(){
+const {data,error}=await db.from("flex_discounts")
+.select("*")
+.eq("active",true)
+.order("sort_order",{ascending:true});
+
+if(error){
+document.getElementById("discounts").textContent="تعذر تحميل الخصومات.";
+return;
+}
+
+allDiscounts=data||[];
+renderDiscounts();
+}
+
+function renderDiscounts(){
+const box=document.getElementById("discounts");
+box.innerHTML="";
+
+if(!allDiscounts.length){
+box.textContent="لا توجد خصومات متاحة حاليًا.";
+return;
+}
+
+const grid=document.createElement("div");
+grid.className="grid";
+
+allDiscounts.forEach(d=>{
+const card=document.createElement("article");
+card.className="card";
+
+const title=document.createElement("h3");
+title.textContent=d.name;
+
+const old=document.createElement("p");
+old.className="muted";
+old.style.textDecoration="line-through";
+old.textContent=d.old_price+" جنيه قبل الخصم";
+
+const price=document.createElement("div");
+price.className="price";
+price.textContent=d.new_price+" جنيه بعد الخصم";
+
+const details=document.createElement("p");
+details.className="muted";
+details.textContent=d.details||"";
+
+const order=document.createElement("a");
+order.className="order";
+order.textContent="🟢 اطلب الخصم";
+const message="السلام عليكم، عايز أستفيد من خصم "+d.name+
+"\nالسعر قبل الخصم: "+d.old_price+
+"\nالسعر بعد الخصم: "+d.new_price;
+
+order.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
+order.target="_blank";
+order.rel="noopener";
+
+card.append(title,old,price,details,order);
+grid.appendChild(card);
+});
+
+box.appendChild(grid);
+}
+
+function clearDiscountForm(){
+["discountEditId","discountName","discountOldPrice",
+"discountNewPrice","discountDetails"].forEach(id=>{
+document.getElementById(id).value="";
+});
+document.getElementById("discountSort").value="0";
+}
+
+async function saveDiscount(){
+const id=document.getElementById("discountEditId").value;
+
+const payload={
+name:document.getElementById("discountName").value.trim(),
+old_price:Number(document.getElementById("discountOldPrice").value),
+new_price:Number(document.getElementById("discountNewPrice").value),
+details:document.getElementById("discountDetails").value.trim(),
+sort_order:Number(document.getElementById("discountSort").value)||0
+};
+
+if(!payload.name||
+document.getElementById("discountOldPrice").value===""||
+document.getElementById("discountNewPrice").value===""||
+!Number.isFinite(payload.old_price)||
+!Number.isFinite(payload.new_price)||
+payload.old_price<0||
+payload.new_price<0||
+payload.new_price>payload.old_price){
+say("discountMessage","راجع اسم الباقة والأسعار. السعر بعد الخصم يجب ألا يزيد عن السعر القديم.");
+return;
+}
+
+let result;
+
+if(id){
+result=await db.from("flex_discounts").update(payload).eq("id",id);
+}else{
+payload.active=true;
+result=await db.from("flex_discounts").insert(payload);
+}
+
+if(result.error){
+say("discountMessage","تعذر حفظ الخصم. راجع صلاحيات قاعدة البيانات.");
+return;
+}
+
+say("discountMessage","تم حفظ الخصم بنجاح ✅");
+clearDiscountForm();
+await loadAdminDiscounts();
+await loadDiscounts();
+}
+
+async function loadAdminDiscounts(){
+const {data,error}=await db.from("flex_discounts")
+.select("*").order("sort_order",{ascending:true});
+
+if(error){
+say("discountMessage","تعذر تحميل الخصومات.");
+return;
+}
+
+const box=document.getElementById("adminDiscounts");
+box.innerHTML="";
+
+(data||[]).forEach(d=>{
+const card=document.createElement("div");
+card.className="adminCard";
+
+const title=document.createElement("strong");
+title.textContent=d.name;
+
+const price=document.createElement("p");
+price.textContent=d.old_price+" جنيه ← "+d.new_price+" جنيه";
+
+const status=document.createElement("p");
+status.className="muted";
+status.textContent=d.active?"🟢 نشط":"🔴 متوقف";
+
+const edit=document.createElement("button");
+edit.textContent="✏️ تعديل";
+edit.onclick=()=>{
+document.getElementById("discountEditId").value=d.id;
+document.getElementById("discountName").value=d.name;
+document.getElementById("discountOldPrice").value=d.old_price;
+document.getElementById("discountNewPrice").value=d.new_price;
+document.getElementById("discountDetails").value=d.details||"";
+document.getElementById("discountSort").value=d.sort_order||0;
+};
+
+const toggle=document.createElement("button");
+toggle.className="secondary";
+toggle.textContent=d.active?"إيقاف":"تشغيل";
+toggle.onclick=async()=>{
+const {error}=await db.from("flex_discounts")
+.update({active:!d.active}).eq("id",d.id);
+if(error){
+say("discountMessage","تعذر تغيير حالة الخصم.");
+return;
+}
+await loadAdminDiscounts();
+await loadDiscounts();
+};
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="حذف";
+del.onclick=async()=>{
+if(!confirm("هل تريد حذف الخصم؟"))return;
+const {error}=await db.from("flex_discounts").delete().eq("id",d.id);
+if(error){
+say("discountMessage","تعذر حذف الخصم.");
+return;
+}
+await loadAdminDiscounts();
+await loadDiscounts();
+};
+
+const actions=document.createElement("div");
+actions.className="actions";
+actions.append(edit,toggle,del);
+card.append(title,price,status,actions);
+box.appendChild(card);
+});
+}
+
 let currentFilter="الكل";
 let adminClicks=0;
 let adminClickTimer;
@@ -303,6 +534,7 @@ document.getElementById("adminSection").classList.remove("hidden");
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("adminBox").classList.remove("hidden");
 await loadAdminPackages();
+  await loadAdminDiscounts();
 await loadSettings();
 }
 
@@ -525,6 +757,7 @@ adminClickTimer=setTimeout(()=>{adminClicks=0},2000);
 
 loadPackages();
 loadPublicSettings();
+  loadDiscounts();
 checkSession();
 </script>
 </body>
