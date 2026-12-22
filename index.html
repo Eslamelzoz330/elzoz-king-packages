@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -28,6 +27,9 @@ textarea{min-height:75px}
 .muted{color:#bbb;font-size:13px}
 .adminCard{border-bottom:1px solid #555;padding:12px 0}
 .small{font-size:12px;color:#bbb}
+.sectionTitle{text-align:center;color:var(--gold);padding:13px;margin:22px 0 10px;border:1px solid var(--gold);border-radius:12px;background:#181818}
+.sectionTitle span{display:block;font-size:12px;color:#bbb;margin-top:5px}
+.separator{height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:25px 0}
 @media(max-width:350px){.grid{gap:6px}.card{padding:8px}.price{font-size:19px}}
 </style>
 </head>
@@ -42,6 +44,7 @@ textarea{min-height:75px}
 <main>
 <section>
 <h2>🔥 أحدث العروض</h2>
+
 <div class="tabs">
 <button onclick="filterNetwork('الكل')">كل الشبكات</button>
 <button onclick="filterNetwork('Vodafone')">🔴 فودافون</button>
@@ -49,7 +52,8 @@ textarea{min-height:75px}
 <button onclick="filterNetwork('Orange')">أورنج</button>
 <button onclick="filterNetwork('WE')">وي</button>
 </div>
-<div id="packages" class="grid">جاري تحميل العروض...</div>
+
+<div id="packages">جاري تحميل العروض...</div>
 <p id="publicMessage" class="muted"></p>
 </section>
 
@@ -69,6 +73,12 @@ textarea{min-height:75px}
 <h3>➕ إضافة أو تعديل باقة</h3>
 <input id="editId" type="hidden">
 
+<label>نوع الباقة</label>
+<select id="packageType">
+<option value="flex">🔴 باقات فليكس</option>
+<option value="mega">📶 باقات ميجا</option>
+</select>
+
 <label>الشبكة</label>
 <select id="network">
 <option value="Vodafone">فودافون</option>
@@ -86,7 +96,7 @@ textarea{min-height:75px}
 <label>تفاصيل الباقة</label>
 <textarea id="details" placeholder="تفاصيل الباقة"></textarea>
 
-<label>ترتيب الباقة (الرقم الأصغر يظهر أولاً)</label>
+<label>ترتيب الباقة</label>
 <input id="sortOrder" type="number" value="0">
 
 <div class="actions">
@@ -97,20 +107,19 @@ textarea{min-height:75px}
 <p id="adminMessage" class="muted"></p>
 
 <hr>
-
 <h3>📦 إدارة الباقات</h3>
 <div id="adminPackages"></div>
 
 <hr>
-
 <h3>🎨 التحكم في شكل التطبيق</h3>
+
 <label>عنوان التطبيق</label>
 <input id="settingTitle">
 
 <label>اسم صاحب التطبيق</label>
 <input id="settingSubtitle">
 
-<label>الوصف</label>
+<label>وصف التطبيق</label>
 <input id="settingDescription">
 
 <label>لون العناوين والأزرار</label>
@@ -158,23 +167,44 @@ WE:"وي"
 }[v]||v;
 }
 
+function typeName(v){
+return v==="mega"?"باقات ميجا":"باقات فليكس";
+}
+
 function filterNetwork(n){
 currentFilter=n;
 renderPackages();
 }
 
-function renderPackages(){
+function renderSection(type){
 const list=allPackages
+.filter(p=>p.active && (p.package_type||"flex")===type)
 .filter(p=>currentFilter==="الكل"||p.network===currentFilter)
 .sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
 
-const box=document.getElementById("packages");
-box.innerHTML="";
+const section=document.createElement("section");
+
+const heading=document.createElement("h2");
+heading.className="sectionTitle";
+heading.textContent=type==="flex"?"🔴 باقات فليكس":"📶 باقات ميجا";
+
+const subtitle=document.createElement("span");
+subtitle.textContent=type==="flex"?"عروض الفليكس المتاحة":"عروض الإنترنت والميجا المتاحة";
+heading.appendChild(subtitle);
+
+section.appendChild(heading);
 
 if(!list.length){
-box.textContent="لا توجد عروض متاحة حاليًا.";
-return;
+const empty=document.createElement("p");
+empty.className="muted";
+empty.style.textAlign="center";
+empty.textContent="لا توجد باقات في هذا القسم حاليًا.";
+section.appendChild(empty);
+return section;
 }
+
+const grid=document.createElement("div");
+grid.className="grid";
 
 list.forEach((p,index)=>{
 const card=document.createElement("article");
@@ -202,14 +232,32 @@ details.textContent=p.details||"";
 const order=document.createElement("a");
 order.className="order";
 order.textContent="🟢 اطلبها الآن";
-const message=`السلام عليكم، عايز أطلب باقة:\nالشبكة: ${networkName(p.network)}\nالباقة: ${p.name}\nالسعر: ${p.price} جنيه`;
+
+const message=`السلام عليكم، عايز أطلب ${typeName(type)}\nالشبكة: ${networkName(p.network)}\nالباقة: ${p.name}\nالسعر: ${p.price} جنيه`;
+
 order.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
 order.target="_blank";
 order.rel="noopener";
 
 card.append(number,network,amount,price,details,order);
-box.appendChild(card);
+grid.appendChild(card);
 });
+
+section.appendChild(grid);
+return section;
+}
+
+function renderPackages(){
+const box=document.getElementById("packages");
+box.innerHTML="";
+
+box.appendChild(renderSection("flex"));
+
+const separator=document.createElement("div");
+separator.className="separator";
+box.appendChild(separator);
+
+box.appendChild(renderSection("mega"));
 }
 
 async function loadPackages(){
@@ -263,6 +311,7 @@ function clearForm(){
 document.getElementById(id).value="";
 });
 document.getElementById("sortOrder").value="0";
+document.getElementById("packageType").value="flex";
 document.getElementById("network").value="Vodafone";
 }
 
@@ -270,6 +319,7 @@ async function savePackage(){
 const id=document.getElementById("editId").value;
 
 const payload={
+package_type:document.getElementById("packageType").value,
 network:document.getElementById("network").value,
 name:document.getElementById("name").value.trim(),
 price:Number(document.getElementById("price").value),
@@ -293,7 +343,7 @@ result=await db.from("packages").insert(payload);
 }
 
 if(result.error){
-say("adminMessage","تعذر حفظ الباقة. راجع صلاحيات قاعدة البيانات.");
+say("adminMessage","تعذر حفظ الباقة. تأكد من صلاحيات قاعدة البيانات.");
 return;
 }
 
@@ -322,7 +372,7 @@ const card=document.createElement("div");
 card.className="adminCard";
 
 const title=document.createElement("strong");
-title.textContent=networkName(p.network)+" - "+p.name;
+title.textContent=typeName(p.package_type||"flex")+" - "+networkName(p.network)+" - "+p.name;
 
 const price=document.createElement("p");
 price.textContent=p.price+" جنيه";
@@ -340,16 +390,6 @@ toggle.className="secondary";
 toggle.textContent=p.active?"إيقاف":"تشغيل";
 toggle.onclick=()=>togglePackage(p.id,p.active);
 
-const up=document.createElement("button");
-up.className="secondary";
-up.textContent="⬆️";
-up.onclick=()=>changeOrder(p, -1);
-
-const down=document.createElement("button");
-down.className="secondary";
-down.textContent="⬇️";
-down.onclick=()=>changeOrder(p, 1);
-
 const del=document.createElement("button");
 del.className="danger";
 del.textContent="حذف";
@@ -357,7 +397,7 @@ del.onclick=()=>deletePackage(p.id);
 
 const actions=document.createElement("div");
 actions.className="actions";
-actions.append(edit,toggle,up,down,del);
+actions.append(edit,toggle,del);
 
 card.append(title,price,status,actions);
 box.appendChild(card);
@@ -366,6 +406,7 @@ box.appendChild(card);
 
 function editPackage(p){
 document.getElementById("editId").value=p.id;
+document.getElementById("packageType").value=p.package_type||"flex";
 document.getElementById("network").value=p.network;
 document.getElementById("name").value=p.name;
 document.getElementById("price").value=p.price;
@@ -374,21 +415,6 @@ document.getElementById("sortOrder").value=p.sort_order||0;
 
 say("adminMessage","أنت تعدل الآن: "+p.name);
 window.scrollTo({top:0,behavior:"smooth"});
-}
-
-async function changeOrder(p,direction){
-const next=(Number(p.sort_order)||0)+direction;
-const {error}=await db.from("packages")
-.update({sort_order:next})
-.eq("id",p.id);
-
-if(error){
-say("adminMessage","تعذر تغيير الترتيب.");
-return;
-}
-
-await loadAdminPackages();
-await loadPackages();
 }
 
 async function togglePackage(id,active){
@@ -423,10 +449,7 @@ async function loadSettings(){
 const {data,error}=await db.from("site_settings")
 .select("*").eq("id",1).maybeSingle();
 
-if(error||!data){
-say("settingsMessage","تعذر تحميل الإعدادات.");
-return;
-}
+if(error||!data)return;
 
 document.getElementById("settingTitle").value=data.title||"";
 document.getElementById("settingSubtitle").value=data.subtitle||"";
@@ -464,7 +487,6 @@ document.title=s.title+" | Eslam Elzoz";
 }
 if(s.subtitle)document.getElementById("siteSubtitle").textContent=s.subtitle;
 if(s.description)document.getElementById("siteDescription").textContent=s.description;
-
 if(s.theme_color)document.documentElement.style.setProperty("--gold",s.theme_color);
 if(s.background_color)document.documentElement.style.setProperty("--bg",s.background_color);
 }
