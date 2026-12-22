@@ -1,43 +1,50 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ملك الباقات | Eslam Elzoz</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial}
-header{text-align:center;padding:28px 12px;background:#202020;border-bottom:2px solid #d5ad52}
-h1{color:#e5bd62}
-main{max-width:850px;margin:auto;padding:15px}
-button{border:0;border-radius:9px;padding:12px;background:#d5ad52;color:#111;font-weight:bold;cursor:pointer}
-.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.card,.panel{background:#202020;border:1px solid #555;border-radius:13px;padding:15px;margin:12px 0}
-..grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} 
-.card h3{color:#e5bd62}
-.price{font-size:25px;color:#e5bd62;font-weight:bold;margin:10px 0}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:8px;background:#111;color:white;border:1px solid #777}
+:root{--gold:#d5ad52;--bg:#101010;--panel:#202020}
+body{margin:0;background:var(--bg);color:white;font-family:Arial}
+header{text-align:center;padding:25px 12px;background:var(--panel);border-bottom:2px solid var(--gold)}
+h1{color:var(--gold);margin:5px}
+main{max-width:950px;margin:auto;padding:14px}
+button{border:0;border-radius:9px;padding:11px;background:var(--gold);color:#111;font-weight:bold;cursor:pointer}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:8px;background:#111;color:white;border:1px solid #666}
 textarea{min-height:75px}
-.order{display:block;text-align:center;text-decoration:none;background:#168b48;color:white;padding:13px;border-radius:9px;font-weight:bold;margin-top:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card,.panel{background:var(--panel);border:1px solid #555;border-radius:13px;padding:12px;margin:8px 0;min-width:0}
+.card h3{color:var(--gold)}
+.price{font-size:23px;color:var(--gold);font-weight:bold;margin:10px 0}
+.order{display:block;text-align:center;text-decoration:none;background:#168b48;color:white;padding:12px;border-radius:9px;font-weight:bold;margin-top:12px}
+.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
 .secondary{background:#444;color:white}
+.danger{background:#a32b2b;color:white}
 .hidden{display:none}
-.muted{color:#bbb}
+.muted{color:#bbb;font-size:13px}
+.adminCard{border-bottom:1px solid #555;padding:12px 0}
+.small{font-size:12px;color:#bbb}
+@media(max-width:350px){.grid{gap:6px}.card{padding:8px}.price{font-size:19px}}
 </style>
 </head>
 <body>
-<header><h1 onclick="adminTap()" style="cursor:pointer">👑 ملك الباقات</h1>
-<p>Eslam Elzoz</p>
-<p>عروض الباقات والشحن على كل الشبكات</p>
+
+<header>
+<h1 id="siteTitle" onclick="adminTap()" style="cursor:pointer">👑 ملك الباقات</h1>
+<p id="siteSubtitle">Eslam Elzoz</p>
+<p id="siteDescription">عروض الباقات والشحن على كل الشبكات</p>
 </header>
+
 <main>
 <section>
 <h2>🔥 أحدث العروض</h2>
 <div class="tabs">
-<button onclick="filterNetwork('Vodafone')">🔴 عروض فودافون</button>
-</div>
 <button onclick="filterNetwork('الكل')">كل الشبكات</button>
-<button onclick="filterNetwork('Vodafone')">فودافون</button>
+<button onclick="filterNetwork('Vodafone')">🔴 فودافون</button>
 <button onclick="filterNetwork('Etisalat')">اتصالات</button>
 <button onclick="filterNetwork('Orange')">أورنج</button>
 <button onclick="filterNetwork('WE')">وي</button>
@@ -45,48 +52,122 @@ textarea{min-height:75px}
 <div id="packages" class="grid">جاري تحميل العروض...</div>
 <p id="publicMessage" class="muted"></p>
 </section>
+
 <section class="panel hidden" id="adminSection">
-<h2>🔐 دخول الإدارة</h2>
+<h2>👑 لوحة تحكم ملك الباقات</h2>
+
 <div id="loginBox">
+<h3>تسجيل دخول الإدارة</h3>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
 <button onclick="login()">دخول</button>
 <p id="loginMessage" class="muted"></p>
 </div>
+
 <div id="adminBox" class="hidden">
-<h3>إضافة باقة</h3>
+
+<h3>➕ إضافة أو تعديل باقة</h3>
+<input id="editId" type="hidden">
+
+<label>الشبكة</label>
 <select id="network">
-<<option value="Vodafone">فودافون</option>
+<option value="Vodafone">فودافون</option>
+<option value="Etisalat">اتصالات</option>
+<option value="Orange">أورنج</option>
+<option value="WE">وي</option>
 </select>
+
+<label>اسم الباقة</label>
 <input id="name" placeholder="اسم الباقة">
+
+<label>السعر بالجنيه</label>
 <input id="price" type="number" min="0" placeholder="السعر">
+
+<label>تفاصيل الباقة</label>
 <textarea id="details" placeholder="تفاصيل الباقة"></textarea>
-<button onclick="addPackage()">إضافة الباقة</button>
-<button class="secondary" onclick="logout()">خروج<document.getElementById("adminSection").classList.add("hidden");/button>
+
+<label>ترتيب الباقة (الرقم الأصغر يظهر أولاً)</label>
+<input id="sortOrder" type="number" value="0">
+
+<div class="actions">
+<button onclick="savePackage()">💾 حفظ الباقة</button>
+<button class="secondary" onclick="clearForm()">إلغاء التعديل</button>
+</div>
+
 <p id="adminMessage" class="muted"></p>
-<h3>إدارة الباقات</h3>
+
+<hr>
+
+<h3>📦 إدارة الباقات</h3>
 <div id="adminPackages"></div>
+
+<hr>
+
+<h3>🎨 التحكم في شكل التطبيق</h3>
+<label>عنوان التطبيق</label>
+<input id="settingTitle">
+
+<label>اسم صاحب التطبيق</label>
+<input id="settingSubtitle">
+
+<label>الوصف</label>
+<input id="settingDescription">
+
+<label>لون العناوين والأزرار</label>
+<input id="settingColor" type="color" value="#d5ad52">
+
+<label>لون الخلفية</label>
+<input id="settingBg" type="color" value="#101010">
+
+<button onclick="saveSettings()">💾 حفظ شكل التطبيق</button>
+<p id="settingsMessage" class="muted"></p>
+
+<hr>
+<button class="danger" onclick="logout()">تسجيل الخروج</button>
 </div>
 </section>
 </main>
-<footer style="text-align:center;padding:20px;color:#aaa">© ملك الباقات - Eslam Elzoz</footer>
+
+<footer style="text-align:center;padding:20px;color:#aaa">
+© ملك الباقات - Eslam Elzoz
+</footer>
 
 <script>
 const SUPABASE_URL="https://dxgqxheduvfpfkskkkdo.supabase.co";
 const SUPABASE_KEY="sb_publishable_TnORB-b1dfXlI-M2oBzf9g_ilc7uiNt";
 const ADMIN_ID="e99a5882-71bc-4255-ab69-ea2c589a5483";
 const WHATSAPP="201029842571";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let allPackages=[];
 let currentFilter="الكل";
+let adminClicks=0;
+let adminClickTimer;
 
-function say(id,msg){document.getElementById(id).textContent=msg}
-function networkName(v){return ({Vodafone:"فودافون",Etisalat:"اتصالات",Orange:"أورنج",WE:"وي"})[v]||v}
+function say(id,msg){
+document.getElementById(id).textContent=msg;
+}
 
-function filterNetwork(n){currentFilter="Vodafone";renderPackages()}
+function networkName(v){
+return {
+Vodafone:"فودافون",
+Etisalat:"اتصالات",
+Orange:"أورنج",
+WE:"وي"
+}[v]||v;
+}
+
+function filterNetwork(n){
+currentFilter=n;
+renderPackages();
+}
 
 function renderPackages(){
-const list=allPackages.filter(p=>p.network==="Vodafone");
+const list=allPackages
+.filter(p=>currentFilter==="الكل"||p.network===currentFilter)
+.sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
+
 const box=document.getElementById("packages");
 box.innerHTML="";
 
@@ -100,131 +181,305 @@ const card=document.createElement("article");
 card.className="card";
 
 const number=document.createElement("div");
+number.className="small";
 number.textContent="باقة رقم "+(index+1);
-number.style="color:#e5bd62;font-size:14px;font-weight:bold";
+
+const network=document.createElement("h3");
+network.textContent=networkName(p.network);
 
 const amount=document.createElement("div");
+amount.style.cssText="font-size:24px;font-weight:bold;margin:12px 0";
 amount.textContent=p.name;
-amount.style="font-size:32px;font-weight:900;color:#fff;margin:12px 0";
 
 const price=document.createElement("div");
+price.className="price";
 price.textContent=p.price+" جنيه";
-price.style="font-size:22px;color:#e5bd62;font-weight:bold";
-
-const duration=document.createElement("div");
-duration.textContent="المدة: شهر";
-duration.style="font-size:14px;color:#ddd;margin:8px 0";
 
 const details=document.createElement("p");
+details.className="muted";
 details.textContent=p.details||"";
-details.style="font-size:12px;color:#bbb;line-height:1.7";
 
 const order=document.createElement("a");
 order.className="order";
 order.textContent="🟢 اطلبها الآن";
-
-const message=`السلام عليكم، عايز أطلب باقة رقم ${index+1}\nالشبكة: فودافون\nالباقة: ${p.name}\nالسعر: ${p.price} جنيه\nالمدة: شهر`;
+const message=`السلام عليكم، عايز أطلب باقة:\nالشبكة: ${networkName(p.network)}\nالباقة: ${p.name}\nالسعر: ${p.price} جنيه`;
 order.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
 order.target="_blank";
 order.rel="noopener";
 
-card.append(number,amount,price,duration,details,order);
+card.append(number,network,amount,price,details,order);
 box.appendChild(card);
 });
 }
+
 async function loadPackages(){
-const {data,error}=await db.from("packages").select("*").eq("active",true).order("created_at",{ascending:false});
-if(error){say("publicMessage","تعذر تحميل العروض.");return}
+const {data,error}=await db.from("packages")
+.select("*")
+.eq("active",true)
+.order("sort_order",{ascending:true})
+.order("created_at",{ascending:false});
+
+if(error){
+say("publicMessage","تعذر تحميل العروض. راجع إعدادات قاعدة البيانات.");
+return;
+}
+
 allPackages=data||[];
 renderPackages();
 }
 
 async function login(){
 say("loginMessage","");
+
 const {data,error}=await db.auth.signInWithPassword({
 email:document.getElementById("email").value.trim(),
 password:document.getElementById("password").value
 });
-if(error){say("loginMessage","بيانات الدخول غير صحيحة.");return}
-if(data.user.id!==ADMIN_ID){await db.auth.signOut();say("loginMessage","غير مصرح لهذا الحساب.");return}
+
+if(error){
+say("loginMessage","بيانات الدخول غير صحيحة.");
+return;
+}
+
+if(data.user.id!==ADMIN_ID){
+await db.auth.signOut();
+say("loginMessage","غير مصرح لهذا الحساب.");
+return;
+}
+
 showAdmin();
 }
 
 async function showAdmin(){
-  document.getElementById("adminSection").classList.remove("hidden");
+document.getElementById("adminSection").classList.remove("hidden");
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("adminBox").classList.remove("hidden");
 await loadAdminPackages();
+await loadSettings();
 }
 
-async function addPackage(){
+function clearForm(){
+["editId","name","price","details"].forEach(id=>{
+document.getElementById(id).value="";
+});
+document.getElementById("sortOrder").value="0";
+document.getElementById("network").value="Vodafone";
+}
+
+async function savePackage(){
+const id=document.getElementById("editId").value;
+
 const payload={
 network:document.getElementById("network").value,
 name:document.getElementById("name").value.trim(),
 price:Number(document.getElementById("price").value),
 details:document.getElementById("details").value.trim(),
-active:true
+sort_order:Number(document.getElementById("sortOrder").value)||0
 };
-if(!payload.name||!Number.isFinite(payload.price)||payload.price<0){
-say("adminMessage","اكتب اسم الباقة والسعر بشكل صحيح.");return;
+
+if(!payload.name||document.getElementById("price").value===""||
+!Number.isFinite(payload.price)||payload.price<0){
+say("adminMessage","اكتب اسم الباقة والسعر بشكل صحيح.");
+return;
 }
-const {error}=await db.from("packages").insert(payload);
-if(error){say("adminMessage","تعذرت إضافة الباقة.");return}
-document.getElementById("name").value="";
-document.getElementById("price").value="";
-document.getElementById("details").value="";
-say("adminMessage","تمت إضافة الباقة بنجاح.");
+
+let result;
+
+if(id){
+result=await db.from("packages").update(payload).eq("id",id);
+}else{
+payload.active=true;
+result=await db.from("packages").insert(payload);
+}
+
+if(result.error){
+say("adminMessage","تعذر حفظ الباقة. راجع صلاحيات قاعدة البيانات.");
+return;
+}
+
+say("adminMessage",id?"تم تعديل الباقة بنجاح.":"تمت إضافة الباقة بنجاح.");
+clearForm();
 await loadAdminPackages();
 await loadPackages();
 }
 
 async function loadAdminPackages(){
-const {data,error}=await db.from("packages").select("*").order("created_at",{ascending:false});
-if(error){say("adminMessage","تعذر تحميل الباقات.");return}
+const {data,error}=await db.from("packages")
+.select("*")
+.order("sort_order",{ascending:true})
+.order("created_at",{ascending:false});
+
+if(error){
+say("adminMessage","تعذر تحميل الباقات.");
+return;
+}
+
 const box=document.getElementById("adminPackages");
 box.innerHTML="";
+
 (data||[]).forEach(p=>{
 const card=document.createElement("div");
-card.className="card";
+card.className="adminCard";
+
 const title=document.createElement("strong");
 title.textContent=networkName(p.network)+" - "+p.name;
+
 const price=document.createElement("p");
 price.textContent=p.price+" جنيه";
+
 const status=document.createElement("p");
-status.textContent=p.active?"العرض نشط":"العرض متوقف";
+status.className="muted";
+status.textContent=p.active?"🟢 العرض نشط":"🔴 العرض متوقف";
+
+const edit=document.createElement("button");
+edit.textContent="✏️ تعديل";
+edit.onclick=()=>editPackage(p);
+
 const toggle=document.createElement("button");
 toggle.className="secondary";
-toggle.textContent=p.active?"إيقاف العرض":"تشغيل العرض";
+toggle.textContent=p.active?"إيقاف":"تشغيل";
 toggle.onclick=()=>togglePackage(p.id,p.active);
+
+const up=document.createElement("button");
+up.className="secondary";
+up.textContent="⬆️";
+up.onclick=()=>changeOrder(p, -1);
+
+const down=document.createElement("button");
+down.className="secondary";
+down.textContent="⬇️";
+down.onclick=()=>changeOrder(p, 1);
+
 const del=document.createElement("button");
+del.className="danger";
 del.textContent="حذف";
 del.onclick=()=>deletePackage(p.id);
+
 const actions=document.createElement("div");
 actions.className="actions";
-actions.append(toggle,del);
+actions.append(edit,toggle,up,down,del);
+
 card.append(title,price,status,actions);
 box.appendChild(card);
 });
 }
 
+function editPackage(p){
+document.getElementById("editId").value=p.id;
+document.getElementById("network").value=p.network;
+document.getElementById("name").value=p.name;
+document.getElementById("price").value=p.price;
+document.getElementById("details").value=p.details||"";
+document.getElementById("sortOrder").value=p.sort_order||0;
+
+say("adminMessage","أنت تعدل الآن: "+p.name);
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function changeOrder(p,direction){
+const next=(Number(p.sort_order)||0)+direction;
+const {error}=await db.from("packages")
+.update({sort_order:next})
+.eq("id",p.id);
+
+if(error){
+say("adminMessage","تعذر تغيير الترتيب.");
+return;
+}
+
+await loadAdminPackages();
+await loadPackages();
+}
+
 async function togglePackage(id,active){
-const {error}=await db.from("packages").update({active:!active}).eq("id",id);
-if(error){say("adminMessage","تعذر تعديل حالة العرض.");return}
-await loadAdminPackages();await loadPackages();
+const {error}=await db.from("packages")
+.update({active:!active}).eq("id",id);
+
+if(error){
+say("adminMessage","تعذر تعديل حالة العرض.");
+return;
+}
+
+await loadAdminPackages();
+await loadPackages();
 }
 
 async function deletePackage(id){
-if(!confirm("هل تريد حذف هذه الباقة؟"))return;
+if(!confirm("هل تريد حذف هذه الباقة نهائيًا؟"))return;
+
 const {error}=await db.from("packages").delete().eq("id",id);
-if(error){say("adminMessage","تعذر حذف الباقة.");return}
+
+if(error){
+say("adminMessage","تعذر حذف الباقة.");
+return;
+}
+
 say("adminMessage","تم حذف الباقة.");
-await loadAdminPackages();await loadPackages();
+await loadAdminPackages();
+await loadPackages();
+}
+
+async function loadSettings(){
+const {data,error}=await db.from("site_settings")
+.select("*").eq("id",1).maybeSingle();
+
+if(error||!data){
+say("settingsMessage","تعذر تحميل الإعدادات.");
+return;
+}
+
+document.getElementById("settingTitle").value=data.title||"";
+document.getElementById("settingSubtitle").value=data.subtitle||"";
+document.getElementById("settingDescription").value=data.description||"";
+document.getElementById("settingColor").value=data.theme_color||"#d5ad52";
+document.getElementById("settingBg").value=data.background_color||"#101010";
+}
+
+async function saveSettings(){
+const settings={
+title:document.getElementById("settingTitle").value.trim(),
+subtitle:document.getElementById("settingSubtitle").value.trim(),
+description:document.getElementById("settingDescription").value.trim(),
+theme_color:document.getElementById("settingColor").value,
+background_color:document.getElementById("settingBg").value,
+updated_at:new Date().toISOString()
+};
+
+const {error}=await db.from("site_settings")
+.update(settings).eq("id",1);
+
+if(error){
+say("settingsMessage","تعذر حفظ الإعدادات. راجع الصلاحيات.");
+return;
+}
+
+applySettings(settings);
+say("settingsMessage","تم حفظ شكل التطبيق بنجاح.");
+}
+
+function applySettings(s){
+if(s.title){
+document.getElementById("siteTitle").textContent="👑 "+s.title;
+document.title=s.title+" | Eslam Elzoz";
+}
+if(s.subtitle)document.getElementById("siteSubtitle").textContent=s.subtitle;
+if(s.description)document.getElementById("siteDescription").textContent=s.description;
+
+if(s.theme_color)document.documentElement.style.setProperty("--gold",s.theme_color);
+if(s.background_color)document.documentElement.style.setProperty("--bg",s.background_color);
+}
+
+async function loadPublicSettings(){
+const {data}=await db.from("site_settings")
+.select("*").eq("id",1).maybeSingle();
+if(data)applySettings(data);
 }
 
 async function logout(){
 await db.auth.signOut();
 document.getElementById("adminBox").classList.add("hidden");
 document.getElementById("loginBox").classList.remove("hidden");
+clearForm();
 }
 
 async function checkSession(){
@@ -232,24 +487,22 @@ const {data}=await db.auth.getSession();
 const user=data.session&&data.session.user;
 if(user&&user.id===ADMIN_ID)await showAdmin();
 }
-let adminClicks = 0;
-let adminClickTimer;
 
-function adminTap() {
-  adminClicks++;
-  clearTimeout(adminClickTimer);
+function adminTap(){
+adminClicks++;
+clearTimeout(adminClickTimer);
 
-  if (adminClicks >= 5) {
-    adminClicks = 0;
-    document.getElementById("adminSection").classList.remove("hidden");
-    return;
-  }
+if(adminClicks>=5){
+adminClicks=0;
+document.getElementById("adminSection").classList.remove("hidden");
+return;
+}
 
-  adminClickTimer = setTimeout(() => {
-    adminClicks = 0;
-  }, 2000);
-  }
+adminClickTimer=setTimeout(()=>{adminClicks=0},2000);
+}
+
 loadPackages();
+loadPublicSettings();
 checkSession();
 </script>
 </body>
