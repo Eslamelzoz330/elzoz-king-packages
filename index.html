@@ -336,6 +336,15 @@ color:#a9bed8!important;
     <span>عروض وخصومات خاصة لعملائنا</span>
   </h2>
   <div id="discounts">جاري تحميل الخصومات...</div>
+  
+<section id="etisalatSection">
+<h2 class="sectionTitle">
+🟢 عروض اتصالات – كنسلة 6 شهور
+<span>أول شهر بسعر خاص والتجديد كل شهر</span>
+</h2>
+<div id="etisalatOffers">جاري تحميل عروض اتصالات...</div>
+</section>
+
 </section>
 <p id="publicMessage" class="muted"></p>
 </section>
@@ -415,6 +424,39 @@ color:#a9bed8!important;
 </div>
 
 <p id="discountMessage" class="muted"></p>
+
+<hr>
+<h3>🟢 إدارة عروض اتصالات – كنسلة 6 شهور</h3>
+
+<input id="etisalatEditId" type="hidden">
+
+<label>اسم الباقة</label>
+<input id="etisalatName" placeholder="مثلاً: 30800 ميكس">
+
+<label>الميكسات أو تفاصيل الباقة</label>
+<input id="etisalatAllowance" placeholder="مثلاً: 30800 ميكس">
+
+<label>سعر أول شهر</label>
+<input id="etisalatFirstPrice" type="number" min="0" placeholder="سعر أول شهر">
+
+<label>سعر التجديد الشهري</label>
+<input id="etisalatMonthlyPrice" type="number" min="0" placeholder="سعر التجديد">
+
+<label>تفاصيل العرض</label>
+<textarea id="etisalatDetails" placeholder="مدة العرض 6 شهور وشروطه"></textarea>
+
+<label>ترتيب العرض</label>
+<input id="etisalatSort" type="number" value="0">
+
+<div class="actions">
+<button onclick="saveEtisalat()">💾 حفظ عرض اتصالات</button>
+<button class="secondary" onclick="clearEtisalatForm()">إلغاء التعديل</button>
+</div>
+
+<p id="etisalatMessage" class="muted"></p>
+
+<h3>📋 عروض اتصالات المضافة</h3>
+<div id="adminEtisalat"></div>
 
 <h3>📋 الخصومات المضافة</h3>
 <div id="adminDiscounts"></div>
@@ -538,6 +580,90 @@ box.appendChild(grid);
 }
 
 
+let allEtisalat=[];
+
+async function loadEtisalat(){
+const box=document.getElementById("etisalatOffers");
+
+const {data,error}=await db.from("etisalat_cancellations")
+.select("*")
+.eq("active",true)
+.order("sort_order",{ascending:true});
+
+if(error){
+box.textContent="تعذر تحميل عروض اتصالات.";
+return;
+}
+
+allEtisalat=data||[];
+renderEtisalat();
+}
+
+function renderEtisalat(){
+const box=document.getElementById("etisalatOffers");
+box.innerHTML="";
+
+if(!allEtisalat.length){
+box.textContent="لا توجد عروض اتصالات متاحة حاليًا.";
+return;
+}
+
+const grid=document.createElement("div");
+grid.className="grid";
+
+allEtisalat.forEach((d,index)=>{
+const card=document.createElement("article");
+card.className="card discount-card";
+
+const number=document.createElement("div");
+number.className="package-number";
+number.textContent="عرض "+(index+1);
+
+const title=document.createElement("h3");
+title.textContent=d.name;
+
+const allowance=document.createElement("p");
+allowance.style.textAlign="center";
+allowance.textContent=d.allowance||"";
+
+const first=document.createElement("p");
+first.style.cssText="text-align:center;color:#ffcc80";
+first.textContent="أول شهر: "+d.first_month_price+" جنيه";
+
+const monthly=document.createElement("div");
+monthly.className="price";
+monthly.textContent="التجديد الشهري: "+d.monthly_price+" جنيه";
+
+const duration=document.createElement("p");
+duration.style.cssText="text-align:center;color:#80d8a0";
+duration.textContent="مدة العرض: 6 شهور";
+
+const details=document.createElement("p");
+details.className="muted";
+details.textContent=d.details||"";
+
+const order=document.createElement("a");
+order.className="order";
+order.textContent="🟢 اطلب العرض";
+
+const message=
+"السلام عليكم، عايز أحجز عرض اتصالات كنسلة 6 شهور"+
+"\nالباقة: "+d.name+
+"\nالتفاصيل: "+(d.allowance||"")+
+"\nأول شهر: "+d.first_month_price+" جنيه"+
+"\nالتجديد الشهري: "+d.monthly_price+" جنيه";
+
+order.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
+order.target="_blank";
+order.rel="noopener";
+
+card.append(number,title,allowance,first,monthly,duration,details,order);
+grid.appendChild(card);
+});
+
+box.appendChild(grid);
+}
+
 function clearDiscountForm(){
 ["discountEditId","discountName","discountOldPrice",
 "discountNewPrice","discountDetails"].forEach(id=>{
@@ -657,6 +783,146 @@ await loadDiscounts();
 const actions=document.createElement("div");
 actions.className="actions";
 actions.append(edit,toggle,del);
+card.append(title,price,status,actions);
+box.appendChild(card);
+});
+}
+
+function clearEtisalatForm(){
+[
+"etisalatEditId",
+"etisalatName",
+"etisalatAllowance",
+"etisalatFirstPrice",
+"etisalatMonthlyPrice",
+"etisalatDetails"
+].forEach(id=>{
+document.getElementById(id).value="";
+});
+
+document.getElementById("etisalatSort").value="0";
+}
+
+async function saveEtisalat(){
+const id=document.getElementById("etisalatEditId").value;
+
+const payload={
+name:document.getElementById("etisalatName").value.trim(),
+allowance:document.getElementById("etisalatAllowance").value.trim(),
+first_month_price:Number(document.getElementById("etisalatFirstPrice").value),
+monthly_price:Number(document.getElementById("etisalatMonthlyPrice").value),
+details:document.getElementById("etisalatDetails").value.trim(),
+sort_order:Number(document.getElementById("etisalatSort").value)||0
+};
+
+if(
+!payload.name||
+document.getElementById("etisalatFirstPrice").value===""||
+document.getElementById("etisalatMonthlyPrice").value===""||
+payload.first_month_price<0||
+payload.monthly_price<0
+){
+say("etisalatMessage","اكتب اسم العرض والأسعار بشكل صحيح.");
+return;
+}
+
+let result;
+
+if(id){
+result=await db.from("etisalat_cancellations")
+.update(payload).eq("id",id);
+}else{
+payload.active=true;
+result=await db.from("etisalat_cancellations").insert(payload);
+}
+
+if(result.error){
+say("etisalatMessage","تعذر حفظ العرض. راجع صلاحيات قاعدة البيانات.");
+return;
+}
+
+say("etisalatMessage","تم حفظ عرض اتصالات بنجاح ✅");
+clearEtisalatForm();
+await loadAdminEtisalat();
+}
+
+async function loadAdminEtisalat(){
+const {data,error}=await db.from("etisalat_cancellations")
+.select("*")
+.order("sort_order",{ascending:true});
+
+if(error){
+say("etisalatMessage","تعذر تحميل عروض اتصالات.");
+return;
+}
+
+const box=document.getElementById("adminEtisalat");
+box.innerHTML="";
+
+(data||[]).forEach(d=>{
+const card=document.createElement("div");
+card.className="adminCard";
+
+const title=document.createElement("strong");
+title.textContent=d.name;
+
+const price=document.createElement("p");
+price.textContent=
+"أول شهر: "+d.first_month_price+
+" جنيه | التجديد: "+d.monthly_price+" جنيه";
+
+const status=document.createElement("p");
+status.className="muted";
+status.textContent=d.active?"🟢 نشط":"🔴 متوقف";
+
+const edit=document.createElement("button");
+edit.textContent="✏️ تعديل";
+edit.onclick=()=>{
+document.getElementById("etisalatEditId").value=d.id;
+document.getElementById("etisalatName").value=d.name;
+document.getElementById("etisalatAllowance").value=d.allowance||"";
+document.getElementById("etisalatFirstPrice").value=d.first_month_price;
+document.getElementById("etisalatMonthlyPrice").value=d.monthly_price;
+document.getElementById("etisalatDetails").value=d.details||"";
+document.getElementById("etisalatSort").value=d.sort_order||0;
+};
+
+const toggle=document.createElement("button");
+toggle.className="secondary";
+toggle.textContent=d.active?"إيقاف":"تشغيل";
+toggle.onclick=async()=>{
+const {error}=await db.from("etisalat_cancellations")
+.update({active:!d.active}).eq("id",d.id);
+
+if(error){
+say("etisalatMessage","تعذر تغيير حالة العرض.");
+return;
+}
+
+await loadAdminEtisalat();
+};
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="حذف";
+del.onclick=async()=>{
+if(!confirm("هل تريد حذف العرض؟"))return;
+
+const {error}=await db.from("etisalat_cancellations")
+.delete().eq("id",d.id);
+
+if(error){
+say("etisalatMessage","تعذر حذف العرض.");
+return;
+}
+
+await loadAdminEtisalat();
+};
+
+const actions=document.createElement("div");
+actions.className="actions";
+actions.append(edit,toggle,del);
+
 card.append(title,price,status,actions);
 box.appendChild(card);
 });
@@ -834,6 +1100,7 @@ document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("adminBox").classList.remove("hidden");
 await loadAdminPackages();
   await loadAdminDiscounts();
+  await loadAdminEtisalat();
 await loadSettings();
 }
 
@@ -1057,6 +1324,7 @@ adminClickTimer=setTimeout(()=>{adminClicks=0},2000);
 loadPackages();
 loadPublicSettings();
   loadDiscounts();
+  loadEtisalat();
 checkSession();
 </script>
 </body>
