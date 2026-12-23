@@ -637,8 +637,14 @@ const number=document.createElement("div");
 number.className="small";
 number.textContent="باقة رقم "+(index+1);
 
+const logo=document.createElement("img");
+logo.src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Vodafone_Logo.svg/256px-Vodafone_Logo.svg.png";
+logo.alt="Vodafone";
+logo.style.cssText="width:85px;height:55px;object-fit:contain;display:block;margin:0 auto 10px";
+
 const network=document.createElement("h3");
-network.textContent=networkName(p.network);
+network.textContent="Vodafone";
+network.style.textAlign="center";
 
 const amount=document.createElement("div");
 amount.style.cssText="font-size:24px;font-weight:bold;margin:12px 0";
@@ -662,7 +668,7 @@ order.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
 order.target="_blank";
 order.rel="noopener";
 
-card.append(number,network,amount,price,details,order);
+card.append(number,logo,network,amount,price,details,order);;
 grid.appendChild(card);
 });
 
