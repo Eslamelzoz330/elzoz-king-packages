@@ -743,21 +743,33 @@ box.appendChild(separator);
 box.appendChild(renderSection("mega"));
 }
 
+
 async function loadPackages(){
-const {data,error}=await db.from("packages")
-.select("*")
-.eq("active",true)
-.order("sort_order",{ascending:true})
-.order("created_at",{ascending:false});
+  say("publicMessage","جاري تحميل العروض...");
 
-if(error){
-say("publicMessage","تعذر تحميل العروض. راجع إعدادات قاعدة البيانات.");
-return;
+  try {
+    const {data,error}=await db.from("packages")
+      .select("*")
+      .eq("active",true)
+      .order("sort_order",{ascending:true})
+      .order("created_at",{ascending:false});
+
+    if(error){
+      console.error("Packages Error:",error);
+      say("publicMessage","خطأ تحميل العروض: "+error.message);
+      return;
+    }
+
+    allPackages=data||[];
+    renderPackages();
+    say("publicMessage",allPackages.length ? "" : "لا توجد عروض متاحة حالياً.");
+
+  } catch(error){
+    console.error(error);
+    say("publicMessage","حدث خطأ أثناء الاتصال بقاعدة البيانات.");
+  }
 }
 
-allPackages=data||[];
-renderPackages();
-}
 
 async function login(){
 say("loginMessage","");
