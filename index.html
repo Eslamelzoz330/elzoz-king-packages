@@ -677,7 +677,7 @@ list.forEach((p,index)=>{
 const card=document.createElement("article");
 const number=document.createElement("div");
 
-if(d.network==="Vodafone"){
+if(p.network==="Vodafone"){
 number.className="vodafone-number";
 number.textContent=index+1;
 }else{
@@ -691,7 +691,7 @@ logo.alt="Vodafone";
 logo.style.cssText="width:85px;height:55px;object-fit:contain;display:block;margin:0 auto 10px";
 
 const network=document.createElement("h3");
-network.textContent=networkName(p.network);";
+network.textContent=networkName(p.network);
 network.style.textAlign="center";
 
 const amount=document.createElement("div");
