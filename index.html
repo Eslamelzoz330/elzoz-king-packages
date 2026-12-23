@@ -83,29 +83,74 @@ min-height:220px;
 }
 
 ./* Vodafone Premium Cards */
-.vodafone-card{
-background:linear-gradient(145deg,#ed101b 0%,#a90009 48%,#160000 100%);
-border:1px solid #ff424b;
-border-radius:17px;
-color:#fff;
-box-shadow:0 5px 18px #e6000038;
+./* Premium Package Cards */
+.package-card,.discount-card{
+background:linear-gradient(145deg,#1b3150,#101b2e);
+border:1px solid #42658e;
+border-radius:15px;
+padding:11px;
+min-width:0;
+min-height:220px;
+display:flex;
+flex-direction:column;
+gap:5px;
+box-shadow:0 5px 15px #0006;
 overflow:hidden;
-position:relative;
 }
 
-.vodafone-card h3,
-.vodafone-card p,
-.vodafone-card .price,
-.vodafone-card .small{
-color:#fff!important;
-}
-
-.vodafone-number{
-font-size:58px;
-font-weight:900;
-color:#fff;
+.package-card h3,.discount-card h3{
+font-size:14px;
 text-align:center;
-text-shadow:0 3px 12px #0008;
+margin:5px 0;
+color:#8dc5ff;
+}
+
+.package-number{
+font-size:12px;
+font-weight:bold;
+background:#263f60;
+color:#fff;
+border-radius:20px;
+padding:4px 9px;
+width:fit-content;
+margin:0 auto;
+}
+
+.package-logo{
+font-size:13px;
+font-weight:bold;
+text-align:center;
+color:#fff;
+background:#263f60;
+border-radius:8px;
+padding:6px;
+}
+
+.package-card .package-name{
+font-size:16px;
+font-weight:bold;
+text-align:center;
+margin:7px 0;
+}
+
+.package-card .price,
+.discount-card .price{
+font-size:19px;
+text-align:center;
+margin:5px 0;
+}
+
+.package-card p,.discount-card p{
+font-size:12px;
+line-height:1.7;
+margin:5px 0;
+}
+
+.package-card .order,.discount-card .order{
+font-size:12px;
+padding:10px 4px;
+margin-top:auto;
+} #0008;
 margin:5px 0;
 }
 
@@ -451,26 +496,26 @@ grid.className="grid";
 
 allDiscounts.forEach((d,index)=>{
 const card=document.createElement("article");
-card.className="card vodafone-card";
+card.className="card discount-card";
 
 const number=document.createElement("div");
-number.className="vodafone-number";
-number.textContent=index+1;
+number.className="package-number";
+number.textContent="عرض "+(index+1);
 
 const title=document.createElement("h3");
 title.textContent=d.name;
 
 const old=document.createElement("p");
-old.style.color="#fff";
-old.style.textDecoration="line-through";
+old.style.cssText="text-decoration:line-through;color:#ffb4b4;text-align:center";
 old.textContent=d.old_price+" جنيه قبل الخصم";
 
 const price=document.createElement("div");
 price.className="price";
-price.textContent=d.new_price+" جنيه بعد الخصم";
+price.style.color="#e2b84b";
+price.textContent=d.new_price+" جنيه";
 
 const details=document.createElement("p");
-details.style.color="#fff";
+details.className="muted";
 details.textContent=d.details||"";
 
 const order=document.createElement("a");
@@ -658,7 +703,6 @@ heading.textContent=type==="flex"?"🔴 باقات فليكس":"📶 باقات 
 const subtitle=document.createElement("span");
 subtitle.textContent=type==="flex"?"عروض الفليكس المتاحة":"عروض الإنترنت والميجا المتاحة";
 heading.appendChild(subtitle);
-
 section.appendChild(heading);
 
 if(!list.length){
@@ -675,27 +719,21 @@ grid.className="grid";
 
 list.forEach((p,index)=>{
 const card=document.createElement("article");
+card.className="card package-card";
+
 const number=document.createElement("div");
+number.className="package-number";
+number.textContent="باقة "+(index+1);
 
-if(p.network==="Vodafone"){
-number.className="vodafone-number";
-number.textContent=index+1;
-}else{
-number.className="small";
-number.textContent="باقة رقم "+(index+1);
-}
-
-const logo=document.createElement("img");
-logo.src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Vodafone_Logo.svg/256px-Vodafone_Logo.svg.png";
-logo.alt="Vodafone";
-logo.style.cssText="width:85px;height:55px;object-fit:contain;display:block;margin:0 auto 10px";
+const logo=document.createElement("div");
+logo.className="package-logo";
+logo.textContent="◈ "+networkName(p.network);
 
 const network=document.createElement("h3");
-network.textContent=networkName(p.network);
-network.style.textAlign="center";
+network.textContent=typeName(type);
 
 const amount=document.createElement("div");
-amount.style.cssText="font-size:24px;font-weight:bold;margin:12px 0";
+amount.className="package-name";
 amount.textContent=p.name;
 
 const price=document.createElement("div");
@@ -710,13 +748,16 @@ const order=document.createElement("a");
 order.className="order";
 order.textContent="🟢 اطلبها الآن";
 
-const message=`السلام عليكم، عايز أطلب ${typeName(type)}\nالشبكة: ${networkName(p.network)}\nالباقة: ${p.name}\nالسعر: ${p.price} جنيه`;
+const message=`السلام عليكم، عايز أطلب ${typeName(type)}
+الشبكة: ${networkName(p.network)}
+الباقة: ${p.name}
+السعر: ${p.price} جنيه`;
 
 order.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
 order.target="_blank";
 order.rel="noopener";
 
-card.append(number,logo,network,amount,price,details,order);;
+card.append(number,logo,network,amount,price,details,order);
 grid.appendChild(card);
 });
 
