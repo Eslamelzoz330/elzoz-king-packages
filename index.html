@@ -949,10 +949,21 @@ function typeName(v){
 return v==="mega"?"باقات ميجا":"باقات فليكس";
 }
 
+
 function filterNetwork(n){
 currentFilter=n;
+
+const isEtisalat=n==="Etisalat";
+
+document.getElementById("packages").classList.toggle("hidden",isEtisalat);
+document.getElementById("discountSection").classList.toggle("hidden",isEtisalat);
+document.getElementById("etisalatSection").classList.toggle("hidden",!isEtisalat);
+
+if(!isEtisalat){
 renderPackages();
 }
+}
+
 
 function renderSection(type){
 const list=allPackages
