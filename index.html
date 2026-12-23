@@ -5,64 +5,225 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ملك الباقات | Eslam Elzoz</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}:root{
---gold:#c49a36;
---bg:#ffffff;
---panel:#ffffff;
+*{box-sizing:border-box}
+
+:root{
+--gold:#e2b84b;
+--bg:#080d19;
+--panel:#111c30;
+--blue:#1764b5;
+--text:#ffffff;
 }
+
 body{
-background:#ffffff;
-color:#171717;
-font-family:Arial;
+margin:0;
+background:radial-gradient(ellipse at top,#142b4c 0%,#080d19 55%);
+color:var(--text);
+font-family:Arial,sans-serif;
+min-height:100vh;
 }
+
 header{
-background:#111111;
-color:#ffffff;
-border-bottom:3px solid var(--gold);
+text-align:center;
+padding:25px 12px;
+background:linear-gradient(135deg,#101b30,#080d19);
+border-bottom:2px solid var(--gold);
+box-shadow:0 5px 20px #0008;
 }
-h1{color:var(--gold)}
+
+h1{
+color:var(--gold);
+margin:5px;
+font-size:27px;
+}
+
+#siteSubtitle{
+color:#80baff;
+font-weight:bold;
+}
+
+#siteDescription{
+color:#d4dce9;
+font-size:14px;
+}
+
+main{
+max-width:950px;
+margin:auto;
+padding:14px;
+}
+
+h2{
+color:var(--gold);
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+}
+
 .card,.panel{
-background:#ffffff;
-color:#171717;
-border:1px solid #dddddd;
-box-shadow:0 3px 12px rgba(0,0,0,.06);
+background:linear-gradient(145deg,#172741,#0e192b);
+color:white;
+border:1px solid #34577d;
+border-radius:16px;
+padding:13px;
+margin:8px 0;
+min-width:0;
+box-shadow:0 5px 15px #0006;
 }
-.card h3,.price{color:#b58a25}
+
+.card{
+display:flex;
+flex-direction:column;
+min-height:220px;
+}
+
+.card h3{
+color:#8dc5ff;
+font-size:15px;
+margin:5px 0;
+}
+
+.price{
+font-size:24px;
+color:var(--gold);
+font-weight:900;
+margin:10px 0;
+}
+
+.card .small{
+color:#9eb9d9;
+font-size:11px;
+}
+
+.card p{
+line-height:1.7;
+}
+
+.order{
+display:block;
+text-align:center;
+text-decoration:none;
+background:linear-gradient(135deg,#087bca,#1553a5);
+color:white;
+padding:12px 5px;
+border-radius:10px;
+font-weight:bold;
+margin-top:auto;
+border:1px solid #58aaff;
+}
+
+.order:active{
+transform:scale(.97);
+}
+
+.tabs,.actions{
+display:flex;
+gap:7px;
+flex-wrap:wrap;
+margin:12px 0;
+}
+
+.tabs button{
+flex:1;
+min-width:65px;
+background:#142b49;
+color:white;
+border:1px solid #37618e;
+}
+
+button{
+border:0;
+border-radius:9px;
+padding:11px;
+background:var(--gold);
+color:#101010;
+font-weight:bold;
+cursor:pointer;
+}
+
+.secondary{
+background:#34516f;
+color:white;
+}
+
+.danger{
+background:#a32b35;
+color:white;
+}
+
+.hidden{
+display:none;
+}
+
+.muted,.small{
+color:#b9c8da;
+font-size:13px;
+}
+
 .sectionTitle{
-background:#111111;
-color:#d5ad52;
+text-align:center;
+color:var(--gold);
+padding:14px;
+margin:22px 0 10px;
+border:1px solid #416b99;
+border-radius:13px;
+background:linear-gradient(135deg,#172c49,#101a2b);
 }
-.muted,.small{color:#666666}
+
+.sectionTitle span{
+display:block;
+font-size:12px;
+color:#a9c5e5;
+margin-top:6px;
+}
+
+.separator{
+height:2px;
+background:linear-gradient(90deg,transparent,#397cbd,var(--gold),transparent);
+margin:25px 0;
+}
+
 input,select,textarea{
-background:#ffffff;
-color:#111111;
-border:1px solid #cccccc;
+width:100%;
+padding:12px;
+margin:6px 0;
+border-radius:9px;
+background:#0a1424;
+color:white;
+border:1px solid #41618a;
 }
-body{margin:0;background:var(--bg);color:white;font-family:Arial}
-header{text-align:center;padding:25px 12px;background:var(--panel);border-bottom:2px solid var(--gold)}
-h1{color:var(--gold);margin:5px}
-main{max-width:950px;margin:auto;padding:14px}
-button{border:0;border-radius:9px;padding:11px;background:var(--gold);color:#111;font-weight:bold;cursor:pointer}
-input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:8px;background:#111;color:white;border:1px solid #666}
-textarea{min-height:75px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card,.panel{background:var(--panel);border:1px solid #555;border-radius:13px;padding:12px;margin:8px 0;min-width:0}
-.card h3{color:var(--gold)}
-.price{font-size:23px;color:var(--gold);font-weight:bold;margin:10px 0}
-.order{display:block;text-align:center;text-decoration:none;background:#168b48;color:white;padding:12px;border-radius:9px;font-weight:bold;margin-top:12px}
-.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
-.secondary{background:#444;color:white}
-.danger{background:#a32b2b;color:white}
-.hidden{display:none}
-.muted{color:#bbb;font-size:13px}
-.adminCard{border-bottom:1px solid #555;padding:12px 0}
-.small{font-size:12px;color:#bbb}
-.sectionTitle{text-align:center;color:var(--gold);padding:13px;margin:22px 0 10px;border:1px solid var(--gold);border-radius:12px;background:#181818}
-.sectionTitle span{display:block;font-size:12px;color:#bbb;margin-top:5px}
-.separator{height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:25px 0}
-@media(max-width:350px){.grid{gap:6px}.card{padding:8px}.price{font-size:19px}}
+
+input:focus,select:focus,textarea:focus{
+outline:1px solid var(--gold);
+}
+
+textarea{
+min-height:75px;
+}
+
+.adminCard{
+border-bottom:1px solid #34516f;
+padding:12px 0;
+}
+
+footer{
+color:#a9bed8!important;
+}
+
+@media(max-width:350px){
+.grid{gap:7px}
+.card{padding:9px}
+.price{font-size:19px}
+.card h3{font-size:13px}
+.order{font-size:12px;padding:10px 3px}
+}
 </style>
+
 </head>
 <body>
 
