@@ -436,6 +436,7 @@ allDiscounts=data||[];
 renderDiscounts();
 }
 
+
 function renderDiscounts(){
 const box=document.getElementById("discounts");
 box.innerHTML="";
@@ -448,15 +449,19 @@ return;
 const grid=document.createElement("div");
 grid.className="grid";
 
-allDiscounts.forEach(d=>{
+allDiscounts.forEach((d,index)=>{
 const card=document.createElement("article");
-card.className=p.network==="Vodafone"?"card vodafone-card":"card";
+card.className="card vodafone-card";
+
+const number=document.createElement("div");
+number.className="vodafone-number";
+number.textContent=index+1;
 
 const title=document.createElement("h3");
 title.textContent=d.name;
 
 const old=document.createElement("p");
-old.className="muted";
+old.style.color="#fff";
 old.style.textDecoration="line-through";
 old.textContent=d.old_price+" جنيه قبل الخصم";
 
@@ -465,12 +470,13 @@ price.className="price";
 price.textContent=d.new_price+" جنيه بعد الخصم";
 
 const details=document.createElement("p");
-details.className="muted";
+details.style.color="#fff";
 details.textContent=d.details||"";
 
 const order=document.createElement("a");
 order.className="order";
 order.textContent="🟢 اطلب الخصم";
+
 const message="السلام عليكم، عايز أستفيد من خصم "+d.name+
 "\nالسعر قبل الخصم: "+d.old_price+
 "\nالسعر بعد الخصم: "+d.new_price;
@@ -485,6 +491,7 @@ grid.appendChild(card);
 
 box.appendChild(grid);
 }
+
 
 function clearDiscountForm(){
 ["discountEditId","discountName","discountOldPrice",
