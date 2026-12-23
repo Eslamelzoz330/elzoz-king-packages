@@ -675,15 +675,9 @@ grid.className="grid";
 
 list.forEach((p,index)=>{
 const card=document.createElement("article");
-card.className="card vodafone-card";
-
-const number=document.createElement("div");
-number.className="vodafone-number";
-number.textContent=allDiscounts.indexOf(d)+1;";
-
 const number=document.createElement("div");
 
-if(p.network==="Vodafone"){
+if(d.network==="Vodafone"){
 number.className="vodafone-number";
 number.textContent=index+1;
 }else{
