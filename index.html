@@ -82,10 +82,46 @@ flex-direction:column;
 min-height:220px;
 }
 
-.card h3{
-color:#8dc5ff;
-font-size:15px;
+./* Vodafone Premium Cards */
+.vodafone-card{
+background:linear-gradient(145deg,#ed101b 0%,#a90009 48%,#160000 100%);
+border:1px solid #ff424b;
+border-radius:17px;
+color:#fff;
+box-shadow:0 5px 18px #e6000038;
+overflow:hidden;
+position:relative;
+}
+
+.vodafone-card h3,
+.vodafone-card p,
+.vodafone-card .price,
+.vodafone-card .small{
+color:#fff!important;
+}
+
+.vodafone-number{
+font-size:58px;
+font-weight:900;
+color:#fff;
+text-align:center;
+text-shadow:0 3px 12px #0008;
 margin:5px 0;
+}
+
+.vodafone-card .order{
+background:linear-gradient(135deg,#ff252f,#a90009);
+border:1px solid #ff858a;
+color:white;
+}
+
+.vodafone-card .price{
+font-size:25px;
+font-weight:900;
+}
+
+.vodafone-card .small{
+font-size:12px;
 }
 
 
@@ -414,7 +450,7 @@ grid.className="grid";
 
 allDiscounts.forEach(d=>{
 const card=document.createElement("article");
-card.className="card";
+card.className=p.network==="Vodafone"?"card vodafone-card":"card";
 
 const title=document.createElement("h3");
 title.textContent=d.name;
@@ -443,7 +479,7 @@ order.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
 order.target="_blank";
 order.rel="noopener";
 
-card.append(title,old,price,details,order);
+card.append(number,title,old,price,details,order);
 grid.appendChild(card);
 });
 
@@ -632,11 +668,21 @@ grid.className="grid";
 
 list.forEach((p,index)=>{
 const card=document.createElement("article");
-card.className="card";
+card.className="card vodafone-card";
 
 const number=document.createElement("div");
+number.className="vodafone-number";
+number.textContent=allDiscounts.indexOf(d)+1;";
+
+const number=document.createElement("div");
+
+if(p.network==="Vodafone"){
+number.className="vodafone-number";
+number.textContent=index+1;
+}else{
 number.className="small";
 number.textContent="باقة رقم "+(index+1);
+}
 
 const logo=document.createElement("img");
 logo.src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Vodafone_Logo.svg/256px-Vodafone_Logo.svg.png";
@@ -644,7 +690,7 @@ logo.alt="Vodafone";
 logo.style.cssText="width:85px;height:55px;object-fit:contain;display:block;margin:0 auto 10px";
 
 const network=document.createElement("h3");
-network.textContent="Vodafone";
+network.textContent=networkName(p.network);";
 network.style.textAlign="center";
 
 const amount=document.createElement("div");
