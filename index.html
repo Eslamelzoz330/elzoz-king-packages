@@ -1241,7 +1241,13 @@ details.textContent=p.details||"";
 
 const order=document.createElement("a");
 order.className="order";
-order.textContent="🟢 اطلبها الآن";
+order.textContent="🔴 اطلب الآن";
+
+if(p.network==="Vodafone"){
+order.style.background="linear-gradient(135deg,#ff252f,#a90009)";
+order.style.border="1px solid #ff858a";
+order.style.color="#fff";
+}
 
 const message=`السلام عليكم، عايز أطلب ${typeName(type)}
 الشبكة: ${networkName(p.network)}
