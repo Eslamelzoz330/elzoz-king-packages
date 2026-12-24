@@ -349,6 +349,15 @@ color:#a9bed8!important;
 </h2>
 <div id="etisalatOffers">جاري تحميل عروض اتصالات...</div>
 </section>
+  <section id="etisalatMonthlySection">
+<h2 class="sectionTitle" style="color:#20b66b;border-color:#20b66b">
+🟢 عروض اتصالات – شهر واحد
+<span>الباقة الأساسية والضعف لمدة أسبوع</span>
+</h2>
+<div id="etisalatMonthlyOffers">
+جاري تحميل عروض اتصالات...
+</div>
+  </section>
 <section class="panel hidden" id="adminSection">
 <h2>👑 لوحة تحكم ملك الباقات</h2>
 
@@ -457,7 +466,30 @@ color:#a9bed8!important;
 
 <h3>📋 عروض اتصالات المضافة</h3>
 <div id="adminEtisalat"></div>
+<h3>🟢 إدارة عروض اتصالات – شهر واحد</h3>
 
+<input type="hidden" id="etisalatMonthlyEditId">
+
+<input id="etisalatMonthlyName"
+placeholder="اسم العرض: الباقة الأساسية أو باقة الضعف">
+
+<input id="etisalatMonthlyAllowance"
+placeholder="تفاصيل الباقة">
+
+<input id="etisalatMonthlyPrice"
+type="number"
+placeholder="السعر بالجنيه">
+
+<textarea id="etisalatMonthlyDetails"
+placeholder="تفاصيل العرض (مثلاً: الضعف لمدة 7 أيام فقط)"></textarea>
+
+<input id="etisalatMonthlySort"
+type="number"
+placeholder="ترتيب العرض">
+
+<button onclick="saveEtisalatMonthly()">💾 حفظ العرض</button>
+
+<div id="adminEtisalatMonthly"></div>
 <h3>📋 الخصومات المضافة</h3>
 <div id="adminDiscounts"></div>
 
@@ -663,7 +695,188 @@ grid.appendChild(card);
 
 box.appendChild(grid);
 }
+let allEtisalatMonthly=[];
 
+async function loadEtisalatMonthly(){
+const {data,error}=await db.from("etisalat_monthly_offers")
+.select("*")
+.eq("active",true)
+.order("sort_order",{ascending:true});
+
+const box=document.getElementById("etisalatMonthlyOffers");
+
+if(error){
+box.textContent="تعذر تحميل عروض اتصالات.";
+return;
+}
+
+allEtisalatMonthly=data||[];
+renderEtisalatMonthly();
+}
+
+function renderEtisalatMonthly(){
+const box=document.getElementById("etisalatMonthlyOffers");
+box.innerHTML="";
+
+if(!allEtisalatMonthly.length){
+box.textContent="لا توجد عروض متاحة حاليًا.";
+return;
+}
+
+const grid=document.createElement("div");
+grid.className="grid";
+
+allEtisalatMonthly.forEach((d,index)=>{
+const card=document.createElement("article");
+card.className="card discount-card";
+card.style.borderColor="#20b66b";
+
+const title=document.createElement("h3");
+title.textContent=d.name;
+
+const allowance=document.createElement("p");
+allowance.textContent=d.allowance||"";
+allowance.style.textAlign="center";
+
+const price=document.createElement("div");
+price.className="price";
+price.textContent=d.price+" جنيه";
+
+const details=document.createElement("p");
+details.className="muted";
+details.textContent=d.details||"";
+
+const order=document.createElement("a");
+order.className="order";
+order.style.background="linear-gradient(135deg,#20b66b,#087b45)";
+order.style.borderColor="#65e6a5";
+order.textContent="🟢 اطلب العرض";
+
+const message="السلام عليكم، عايز أحجز عرض اتصالات شهر واحد"+
+"\nالباقة: "+d.name+
+"\nالتفاصيل: "+(d.allowance||"")+
+"\nالسعر: "+d.price+" جنيه";
+
+order.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
+order.target="_blank";
+order.rel="noopener";
+
+card.append(title,allowance,price,details,order);
+grid.appendChild(card);
+});
+
+box.appendChild(grid);
+}
+  let allEtisalatMonthlyAdmin=[];
+
+async function saveEtisalatMonthly(){
+const id=document.getElementById("etisalatMonthlyEditId").value;
+
+const item={
+name:document.getElementById("etisalatMonthlyName").value.trim(),
+allowance:document.getElementById("etisalatMonthlyAllowance").value.trim(),
+price:Number(document.getElementById("etisalatMonthlyPrice").value),
+details:document.getElementById("etisalatMonthlyDetails").value.trim(),
+sort_order:Number(document.getElementById("etisalatMonthlySort").value)||0,
+active:true
+};
+
+if(!item.name||!item.price){
+alert("اكتب اسم العرض والسعر");
+return;
+}
+
+let result;
+
+if(id){
+result=await db.from("etisalat_monthly_offers").update(item).eq("id",id);
+}else{
+result=await db.from("etisalat_monthly_offers").insert([item]);
+}
+
+if(result.error){
+alert("حصل خطأ أثناء حفظ العرض: "+result.error.message);
+return;
+}
+
+clearEtisalatMonthlyForm();
+await loadAdminEtisalatMonthly();
+await loadEtisalatMonthly();
+alert("تم حفظ العرض بنجاح");
+}
+
+function clearEtisalatMonthlyForm(){
+document.getElementById("etisalatMonthlyEditId").value="";
+document.getElementById("etisalatMonthlyName").value="";
+document.getElementById("etisalatMonthlyAllowance").value="";
+document.getElementById("etisalatMonthlyPrice").value="";
+document.getElementById("etisalatMonthlyDetails").value="";
+document.getElementById("etisalatMonthlySort").value="";
+}
+
+async function loadAdminEtisalatMonthly(){
+const {data,error}=await db.from("etisalat_monthly_offers")
+.select("*")
+.order("sort_order",{ascending:true});
+
+const box=document.getElementById("adminEtisalatMonthly");
+
+if(error){
+box.textContent="تعذر تحميل العروض: "+error.message;
+return;
+}
+
+allEtisalatMonthlyAdmin=data||[];
+box.innerHTML="";
+
+allEtisalatMonthlyAdmin.forEach(d=>{
+const card=document.createElement("div");
+card.className="card";
+card.style.borderColor="#20b66b";
+
+const title=document.createElement("h3");
+title.textContent=d.name;
+
+const info=document.createElement("p");
+info.textContent=(d.allowance||"")+" — "+d.price+" جنيه";
+
+const details=document.createElement("p");
+details.textContent=d.details||"";
+
+const edit=document.createElement("button");
+edit.textContent="✏️ تعديل";
+edit.onclick=()=>{
+document.getElementById("etisalatMonthlyEditId").value=d.id;
+document.getElementById("etisalatMonthlyName").value=d.name||"";
+document.getElementById("etisalatMonthlyAllowance").value=d.allowance||"";
+document.getElementById("etisalatMonthlyPrice").value=d.price||"";
+document.getElementById("etisalatMonthlyDetails").value=d.details||"";
+document.getElementById("etisalatMonthlySort").value=d.sort_order||0;
+};
+
+const del=document.createElement("button");
+del.textContent="🗑️ حذف";
+del.onclick=()=>deleteEtisalatMonthly(d.id);
+
+card.append(title,info,details,edit,del);
+box.appendChild(card);
+});
+}
+
+async function deleteEtisalatMonthly(id){
+if(!confirm("متأكد إنك عايز تحذف العرض؟"))return;
+
+const {error}=await db.from("etisalat_monthly_offers")
+.delete().eq("id",id);
+
+if(error){
+alert("تعذر حذف العرض: "+error.message);
+return;
+}
+
+await loadAdminEtisalatMonthly();
+await loadEtisalatMonthly();
+}
 function clearDiscountForm(){
 ["discountEditId","discountName","discountOldPrice",
 "discountNewPrice","discountDetails"].forEach(id=>{
@@ -958,6 +1171,7 @@ const isEtisalat=n==="Etisalat";
 document.getElementById("packages").classList.toggle("hidden",isEtisalat);
 document.getElementById("discountSection").classList.toggle("hidden",isEtisalat);
 document.getElementById("etisalatSection").classList.toggle("hidden",!isEtisalat);
+document.getElementById("etisalatMonthlySection").classList.toggle("hidden",!isEtisalat);
 
 if(!isEtisalat){
 renderPackages();
@@ -1112,6 +1326,7 @@ document.getElementById("adminBox").classList.remove("hidden");
 await loadAdminPackages();
   await loadAdminDiscounts();
   await loadAdminEtisalat();
+  loadAdminEtisalatMonthly();
 await loadSettings();
 }
 
@@ -1336,6 +1551,7 @@ loadPackages();
 loadPublicSettings();
   loadDiscounts();
   loadEtisalat();
+  loadEtisalatMonthly();
 checkSession();
 </script>
 </body>
