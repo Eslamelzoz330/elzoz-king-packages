@@ -769,20 +769,21 @@ box.appendChild(grid);
 }
   let allEtisalatMonthlyAdmin=[];
 
+
 async function saveEtisalatMonthly(){
 const id=document.getElementById("etisalatMonthlyEditId").value;
 
 const item={
-name:document.getElementById("etisalatMonthlyName").value.trim(),
+name:document.getElementById("monthlyOfferNameField").value.trim(),
 allowance:document.getElementById("etisalatMonthlyAllowance").value.trim(),
-price:Number(document.getElementById("etisalatMonthlyPrice").value),
+price:Number(document.getElementById("monthlyOfferPriceField").value),
 details:document.getElementById("etisalatMonthlyDetails").value.trim(),
 sort_order:Number(document.getElementById("etisalatMonthlySort").value)||0,
 active:true
 };
 
-if(!item.name || !item.price){
-alert("الاسم: ["+item.name+"] السعر: ["+item.price+"]");
+if(!item.name || document.getElementById("monthlyOfferPriceField").value===""){
+alert("اكتب اسم العرض والسعر.");
 return;
 }
 
@@ -805,14 +806,17 @@ await loadEtisalatMonthly();
 alert("تم حفظ العرض بنجاح");
 }
 
+
+
 function clearEtisalatMonthlyForm(){
 document.getElementById("etisalatMonthlyEditId").value="";
-document.getElementById("etisalatMonthlyName").value="";
+document.getElementById("monthlyOfferNameField").value="";
 document.getElementById("etisalatMonthlyAllowance").value="";
-document.getElementById("etisalatMonthlyPrice").value="";
+document.getElementById("monthlyOfferPriceField").value="";
 document.getElementById("etisalatMonthlyDetails").value="";
 document.getElementById("etisalatMonthlySort").value="";
 }
+
 
 async function loadAdminEtisalatMonthly(){
 const {data,error}=await db.from("etisalat_monthly_offers")
@@ -847,9 +851,9 @@ const edit=document.createElement("button");
 edit.textContent="✏️ تعديل";
 edit.onclick=()=>{
 document.getElementById("etisalatMonthlyEditId").value=d.id;
-document.getElementById("etisalatMonthlyName").value=d.name||"";
+document.getElementById("monthlyOfferNameField").value=d.name||"";
 document.getElementById("etisalatMonthlyAllowance").value=d.allowance||"";
-document.getElementById("etisalatMonthlyPrice").value=d.price||"";
+document.getElementById("monthlyOfferPriceField").value=d.price||"";
 document.getElementById("etisalatMonthlyDetails").value=d.details||"";
 document.getElementById("etisalatMonthlySort").value=d.sort_order||0;
 };
