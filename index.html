@@ -1701,7 +1701,9 @@ async function submitReview(){
   message.textContent = "تم إرسال تقييمك بنجاح ❤️ وسيظهر بعد المراجعة.";
 }
 
-loadReviews();
+window.addEventListener("load",()=>{
+  loadReviews();
+});
 
 loadPackages();
   
