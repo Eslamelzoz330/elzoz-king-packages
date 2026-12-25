@@ -372,46 +372,7 @@ target="_blank" rel="noopener">🛠️ الدعم الفني</a>
 <div id="etisalatOffers">جاري تحميل عروض اتصالات...</div>
 </section>
   
-<section class="panel" id="reviewsSection">
-  <h2 style="text-align:center">⭐ تقييم خدمة ملك الباقات</h2>
-  <p class="muted" style="text-align:center">
-    رأيك يهمنا ويساعدنا نقدم خدمة أفضل ❤️
-  </p>
 
-  <div id="reviewsSummary" style="text-align:center;margin:15px 0">
-    جاري تحميل التقييمات...
-  </div>
-
-  <div id="reviewsList"></div>
-
-  <hr>
-
-  <h3 style="text-align:center;color:var(--gold)">
-    ⭐ شاركنا تقييمك
-  </h3>
-
-  <input id="reviewName" placeholder="اسمك">
-
-  <div style="text-align:center;margin:15px 0">
-    <p>اختار تقييمك من 5 نجوم</p>
-    <div id="reviewStars" style="font-size:32px;direction:ltr">
-      <span data-rating="1">☆</span>
-      <span data-rating="2">☆</span>
-      <span data-rating="3">☆</span>
-      <span data-rating="4">☆</span>
-      <span data-rating="5">☆</span>
-    </div>
-  </div>
-
-  <textarea id="reviewText"
-    placeholder="اكتب رأيك في خدمة الزوز..."></textarea>
-
-  <button onclick="submitReview()" style="width:100%">
-    ⭐ إرسال التقييم
-  </button>
-
-  <p id="reviewMessage" class="muted"></p>
-</section>
 
   <section id="etisalatMonthlySection">
 <h2 class="sectionTitle" style="color:#20b66b;border-color:#20b66b">
@@ -1830,5 +1791,47 @@ loadPublicSettings();
   loadEtisalatMonthly();
 checkSession();
 </script>
+  <section class="panel" id="reviewsSection">
+  <h2 style="text-align:center">⭐ تقييم خدمة ملك الباقات</h2>
+
+  <p class="muted" style="text-align:center">
+    رأيك يهمنا ويساعدنا نقدم خدمة أفضل ❤️
+  </p>
+
+  <div id="reviewsSummary" style="text-align:center;margin:15px 0">
+    جاري تحميل التقييمات...
+  </div>
+
+  <div id="reviewsList"></div>
+
+  <hr>
+
+  <h3 style="text-align:center;color:var(--gold)">
+    ⭐ شاركنا تقييمك
+  </h3>
+
+  <input id="reviewName" placeholder="اسمك">
+
+  <div style="text-align:center;margin:15px 0">
+    <p>اختار تقييمك من 5 نجوم</p>
+
+    <div id="reviewStars" style="font-size:32px;direction:ltr">
+      <span data-rating="1">☆</span>
+      <span data-rating="2">☆</span>
+      <span data-rating="3">☆</span>
+      <span data-rating="4">☆</span>
+      <span data-rating="5">☆</span>
+    </div>
+  </div>
+
+  <textarea id="reviewText"
+    placeholder="اكتب رأيك في خدمة الزوز..."></textarea>
+
+  <button onclick="submitReview()" style="width:100%">
+    ⭐ إرسال التقييم
+  </button>
+
+  <p id="reviewMessage" class="muted"></p>
+  </section>
 </body>
 </html>
