@@ -371,6 +371,48 @@ target="_blank" rel="noopener">🛠️ الدعم الفني</a>
 </h2>
 <div id="etisalatOffers">جاري تحميل عروض اتصالات...</div>
 </section>
+  
+<section class="panel" id="reviewsSection">
+  <h2 style="text-align:center">⭐ تقييم خدمة ملك الباقات</h2>
+  <p class="muted" style="text-align:center">
+    رأيك يهمنا ويساعدنا نقدم خدمة أفضل ❤️
+  </p>
+
+  <div id="reviewsSummary" style="text-align:center;margin:15px 0">
+    جاري تحميل التقييمات...
+  </div>
+
+  <div id="reviewsList"></div>
+
+  <hr>
+
+  <h3 style="text-align:center;color:var(--gold)">
+    ⭐ شاركنا تقييمك
+  </h3>
+
+  <input id="reviewName" placeholder="اسمك">
+
+  <div style="text-align:center;margin:15px 0">
+    <p>اختار تقييمك من 5 نجوم</p>
+    <div id="reviewStars" style="font-size:32px;direction:ltr">
+      <span data-rating="1">☆</span>
+      <span data-rating="2">☆</span>
+      <span data-rating="3">☆</span>
+      <span data-rating="4">☆</span>
+      <span data-rating="5">☆</span>
+    </div>
+  </div>
+
+  <textarea id="reviewText"
+    placeholder="اكتب رأيك في خدمة الزوز..."></textarea>
+
+  <button onclick="submitReview()" style="width:100%">
+    ⭐ إرسال التقييم
+  </button>
+
+  <p id="reviewMessage" class="muted"></p>
+</section>
+
   <section id="etisalatMonthlySection">
 <h2 class="sectionTitle" style="color:#20b66b;border-color:#20b66b">
 🟢 عروض اتصالات – شهر واحد
@@ -512,6 +554,13 @@ placeholder="ترتيب العرض">
 <button onclick="saveEtisalatMonthly()">💾 حفظ العرض</button>
 
 <div id="adminEtisalatMonthly"></div>
+  
+<hr>
+<h3>⭐ إدارة تقييمات العملاء</h3>
+<div id="adminReviews">
+جاري تحميل التقييمات...
+</div>
+
 <h3>📋 الخصومات المضافة</h3>
 <div id="adminDiscounts"></div>
 
@@ -1360,6 +1409,7 @@ await loadAdminPackages();
   await loadAdminEtisalat();
   loadAdminEtisalatMonthly();
 await loadSettings();
+  await loadAdminReviews();
 }
 
 function clearForm(){
@@ -1579,7 +1629,201 @@ return;
 adminClickTimer=setTimeout(()=>{adminClicks=0},2000);
 }
 
+let selectedReviewRating = 0;
+
+// اختيار النجوم
+document.querySelectorAll("#reviewStars span").forEach(star=>{
+  star.style.cursor = "pointer";
+
+  star.addEventListener("click",()=>{
+    selectedReviewRating = Number(star.dataset.rating);
+
+    document.querySelectorAll("#reviewStars span").forEach(s=>{
+      s.textContent =
+        Number(s.dataset.rating) <= selectedReviewRating ? "★" : "☆";
+      s.style.color =
+        Number(s.dataset.rating) <= selectedReviewRating ? "#e2b84b" : "#aaa";
+    });
+  });
+});
+
+// تحميل التقييمات المنشورة
+async function loadReviews(){
+  const summary = document.getElementById("reviewsSummary");
+  const box = document.getElementById("reviewsList");
+
+  const {data,error} = await db.from("customer_reviews")
+    .select("customer_name,rating,review_text,created_at")
+    .eq("status","approved")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    summary.textContent = "تعذر تحميل التقييمات.";
+    return;
+  }
+
+  const reviews = data || [];
+
+  box.innerHTML = "";
+
+  if(!reviews.length){
+    summary.textContent = "⭐ لا توجد تقييمات منشورة حتى الآن.";
+    return;
+  }
+
+  const average = reviews.reduce((sum,r)=>sum+r.rating,0) / reviews.length;
+
+  summary.innerHTML =
+    `<div style="font-size:27px;color:#e2b84b">★ ${average.toFixed(1)} / 5</div>
+     <div class="muted">بناءً على ${reviews.length} تقييم</div>`;
+
+  reviews.forEach(r=>{
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const name = document.createElement("h3");
+    name.textContent = "👤 " + r.customer_name;
+
+    const stars = document.createElement("div");
+    stars.style.color = "#e2b84b";
+    stars.style.fontSize = "21px";
+    stars.textContent = "★".repeat(r.rating) + "☆".repeat(5-r.rating);
+
+    const comment = document.createElement("p");
+    comment.textContent = r.review_text || "تقييم بدون تعليق";
+
+    card.append(name,stars,comment);
+    box.appendChild(card);
+  });
+}
+
+// إرسال تقييم جديد
+async function submitReview(){
+  const name = document.getElementById("reviewName").value.trim();
+  const review = document.getElementById("reviewText").value.trim();
+  const message = document.getElementById("reviewMessage");
+
+  if(!name){
+    message.textContent = "اكتب اسمك أولاً.";
+    return;
+  }
+
+  if(!selectedReviewRating){
+    message.textContent = "اختار عدد النجوم.";
+    return;
+  }
+
+  message.textContent = "جاري إرسال التقييم...";
+
+  const {error} = await db.from("customer_reviews").insert([{
+    customer_name:name,
+    rating:selectedReviewRating,
+    review_text:review,
+    status:"pending"
+  }]);
+
+  if(error){
+    message.textContent = "تعذر إرسال التقييم. حاول مرة أخرى.";
+    console.error(error);
+    return;
+  }
+
+  document.getElementById("reviewName").value = "";
+  document.getElementById("reviewText").value = "";
+  selectedReviewRating = 0;
+
+  document.querySelectorAll("#reviewStars span").forEach(s=>{
+    s.textContent = "☆";
+    s.style.color = "#aaa";
+  });
+
+  message.textContent = "تم إرسال تقييمك بنجاح ❤️ وسيظهر بعد المراجعة.";
+}
+
+loadReviews();
+
 loadPackages();
+  
+async function loadAdminReviews(){
+  const box = document.getElementById("adminReviews");
+
+  const {data,error} = await db.from("customer_reviews")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent = "تعذر تحميل التقييمات.";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  (data || []).forEach(r=>{
+    const card = document.createElement("div");
+    card.className = "adminCard";
+
+    const name = document.createElement("h3");
+    name.textContent = r.customer_name;
+
+    const stars = document.createElement("p");
+    stars.style.color = "#e2b84b";
+    stars.textContent = "★".repeat(r.rating);
+
+    const comment = document.createElement("p");
+    comment.textContent = r.review_text || "بدون تعليق";
+
+    const status = document.createElement("p");
+    status.textContent =
+      r.status === "approved" ? "🟢 منشور" :
+      r.status === "pending" ? "🟡 في انتظار الموافقة" :
+      "🔴 مرفوض";
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    if(r.status !== "approved"){
+      const approve = document.createElement("button");
+      approve.textContent = "✅ موافقة ونشر";
+      approve.onclick = async()=>{
+        const {error} = await db.from("customer_reviews")
+          .update({status:"approved"}).eq("id",r.id);
+
+        if(error){
+          alert("تعذر نشر التقييم.");
+          return;
+        }
+
+        await loadAdminReviews();
+        await loadReviews();
+      };
+      actions.appendChild(approve);
+    }
+
+    const del = document.createElement("button");
+    del.className = "danger";
+    del.textContent = "🗑️ حذف";
+
+    del.onclick = async()=>{
+      if(!confirm("هل تريد حذف التقييم؟")) return;
+
+      const {error} = await db.from("customer_reviews")
+        .delete().eq("id",r.id);
+
+      if(error){
+        alert("تعذر حذف التقييم.");
+        return;
+      }
+
+      await loadAdminReviews();
+      await loadReviews();
+    };
+
+    actions.appendChild(del);
+    card.append(name,stars,comment,status,actions);
+    box.appendChild(card);
+  });
+}
+
 loadPublicSettings();
   loadDiscounts();
   loadEtisalat();
