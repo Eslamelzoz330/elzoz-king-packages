@@ -1833,5 +1833,21 @@ checkSession();
 
   <p id="reviewMessage" class="muted"></p>
   </section>
+  <script>
+document.querySelectorAll("#reviewStars span").forEach(star=>{
+  star.style.cursor = "pointer";
+
+  star.addEventListener("click",()=>{
+    selectedReviewRating = Number(star.dataset.rating);
+
+    document.querySelectorAll("#reviewStars span").forEach(s=>{
+      const active = Number(s.dataset.rating) <= selectedReviewRating;
+
+      s.textContent = active ? "★" : "☆";
+      s.style.color = active ? "#e2b84b" : "#aaa";
+    });
+  });
+});
+  </script>
 </body>
 </html>
