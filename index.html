@@ -483,7 +483,28 @@ font-size:18px;
 </div>
 
 <div id="adminBox" class="hidden">
+<hr>
+<h3>🎡 إدارة جوائز عجلة الحظ</h3>
 
+<input type="hidden" id="wheelPrizeEditId">
+
+<label>اسم الجائزة</label>
+<input id="wheelPrizeName" placeholder="اكتب اسم الجائزة">
+
+<label>ترتيب ظهور الجائزة</label>
+<input id="wheelPrizeSort" type="number" value="0">
+
+<div class="actions">
+  <button onclick="saveWheelPrize()">🎁 إضافة الجائزة</button>
+  <button class="secondary" onclick="clearWheelPrizeForm()">إلغاء</button>
+</div>
+
+<p id="wheelAdminMessage" class="muted"></p>
+
+<h3>📋 الجوائز المضافة</h3>
+<div id="adminWheelPrizes"></div>
+
+<hr>
 <h3>➕ إضافة أو تعديل باقة</h3>
 <input id="editId" type="hidden">
 
@@ -1485,6 +1506,129 @@ document.getElementById("claimWheelPrize").addEventListener("click",function(){
   window.open(whatsappURL,"_blank");
 
 });
+  function clearWheelPrizeForm(){
+  document.getElementById("wheelPrizeEditId").value="";
+  document.getElementById("wheelPrizeName").value="";
+  document.getElementById("wheelPrizeSort").value="0";
+  document.getElementById("wheelAdminMessage").textContent="";
+}
+
+async function saveWheelPrize(){
+  const id=document.getElementById("wheelPrizeEditId").value;
+  const name=document.getElementById("wheelPrizeName").value.trim();
+  const sortOrder=Number(document.getElementById("wheelPrizeSort").value)||0;
+
+  if(!name){
+    document.getElementById("wheelAdminMessage").textContent="اكتب اسم الجائزة أولاً.";
+    return;
+  }
+
+  let result;
+
+  if(id){
+    result=await db.from("lucky_wheel_prizes").update({
+      prize_name:name,
+      sort_order:sortOrder
+    }).eq("id",id);
+  }else{
+    result=await db.from("lucky_wheel_prizes").insert([{
+      prize_name:name,
+      sort_order:sortOrder,
+      active:true
+    }]);
+  }
+
+  if(result.error){
+    document.getElementById("wheelAdminMessage").textContent=
+      "تعذر حفظ الجائزة: "+result.error.message;
+    return;
+  }
+
+  document.getElementById("wheelAdminMessage").textContent="تم حفظ الجائزة بنجاح ✅";
+  clearWheelPrizeForm();
+  await loadAdminWheelPrizes();
+  await loadWheelPrizes();
+}
+
+async function loadAdminWheelPrizes(){
+  const box=document.getElementById("adminWheelPrizes");
+
+  const {data,error}=await db.from("lucky_wheel_prizes")
+    .select("*")
+    .order("sort_order",{ascending:true});
+
+  if(error){
+    box.textContent="تعذر تحميل الجوائز: "+error.message;
+    return;
+  }
+
+  box.innerHTML="";
+
+  (data||[]).forEach(p=>{
+    const card=document.createElement("div");
+    card.className="adminCard";
+
+    const title=document.createElement("strong");
+    title.textContent=p.prize_name;
+
+    const status=document.createElement("p");
+    status.textContent=p.active?"🟢 الجائزة نشطة":"🔴 الجائزة متوقفة";
+
+    const edit=document.createElement("button");
+    edit.textContent="✏️ تعديل";
+    edit.onclick=()=>{
+      document.getElementById("wheelPrizeEditId").value=p.id;
+      document.getElementById("wheelPrizeName").value=p.prize_name||"";
+      document.getElementById("wheelPrizeSort").value=p.sort_order||0;
+      document.getElementById("wheelAdminMessage").textContent="أنت تعدل الآن: "+p.prize_name;
+    };
+
+    const toggle=document.createElement("button");
+    toggle.className="secondary";
+    toggle.textContent=p.active?"إيقاف":"تشغيل";
+    toggle.onclick=async()=>{
+      const {error}=await db.from("lucky_wheel_prizes")
+        .update({active:!p.active}).eq("id",p.id);
+
+      if(error){
+        document.getElementById("wheelAdminMessage").textContent="تعذر تغيير الحالة: "+error.message;
+        return;
+      }
+
+      await loadAdminWheelPrizes();
+      await loadWheelPrizes();
+    };
+
+    const del=document.createElement("button");
+    del.className="danger";
+    del.textContent="🗑️ حذف";
+    del.onclick=async()=>{
+      if(!confirm("هل تريد حذف الجائزة نهائيًا؟"))return;
+
+      const {error}=await db.from("lucky_wheel_prizes")
+        .delete().eq("id",p.id);
+
+      if(error){
+        document.getElementById("wheelAdminMessage").textContent="تعذر حذف الجائزة: "+error.message;
+        return;
+      }
+
+      await loadAdminWheelPrizes();
+      await loadWheelPrizes();
+    };
+
+    const actions=document.createElement("div");
+    actions.className="actions";
+    actions.append(edit,toggle,del);
+
+    card.append(title,status,actions);
+    box.appendChild(card);
+  });
+
+  if(!(data||[]).length){
+    box.textContent="لم تضف أي جوائز حتى الآن.";
+  }
+}
 async function loadPackages(){
   say("publicMessage","جاري تحميل العروض...");
 
@@ -1539,6 +1683,7 @@ document.getElementById("adminSection").classList.remove("hidden");
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("adminBox").classList.remove("hidden");
 await loadAdminPackages();
+  await loadAdminWheelPrizes();
   await loadAdminDiscounts();
   await loadAdminEtisalat();
   loadAdminEtisalatMonthly();
