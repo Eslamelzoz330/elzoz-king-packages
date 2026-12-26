@@ -389,16 +389,11 @@ width:100%;
 height:100%;
 border-radius:50%;
 border:7px solid #e2b84b;
-background:conic-gradient(
-#e53935 0deg 60deg,
-#1764b5 60deg 120deg,
-#20a66b 120deg 180deg,
-#e2b84b 180deg 240deg,
-#783cb5 240deg 300deg,
-#e65b19 300deg 360deg
-);
+background:#263f60;
 box-shadow:0 0 25px #e2b84b66;
 transition:transform 5s cubic-bezier(.15,.7,.15,1);
+position:relative;
+overflow:hidden;
 ">
 </div>
 
@@ -493,6 +488,8 @@ font-size:18px;
 
 <label>ترتيب ظهور الجائزة</label>
 <input id="wheelPrizeSort" type="number" value="0">
+  <label>الكمية المتاحة من الجائزة</label>
+<input id="wheelPrizeQuantity" type="number" min="0" value="0" placeholder="مثلاً 10">
 
 <div class="actions">
   <button onclick="saveWheelPrize()">🎁 إضافة الجائزة</button>
@@ -1428,7 +1425,10 @@ box.appendChild(renderSection("mega"));
     .from("lucky_wheel_prizes")
     .select("*")
     .eq("active",true)
+    .gt("quantity",0) 
     .order("sort_order",{ascending:true});
+
+  const wheel=document.getElementById("luckyWheel");
 
   if(error){
     document.getElementById("wheelMessage").textContent=
@@ -1437,86 +1437,68 @@ box.appendChild(renderSection("mega"));
   }
 
   if(!data || !data.length){
+    wheel.innerHTML="";
     document.getElementById("wheelMessage").textContent=
       "لا توجد جوائز متاحة حالياً.";
+    wheelPrizes=[];
     return;
   }
 
   wheelPrizes=data;
 
+  const colors=[
+    "#e53935","#1764b5","#20a66b",
+    "#b8860b","#783cb5","#e65b19"
+  ];
+
+  const angle=360/data.length;
+
+  const gradients=data.map((p,i)=>{
+    const start=i*angle;
+    const end=(i+1)*angle;
+    return colors[i%colors.length]+" "+start+"deg "+end+"deg";
+  });
+
+  wheel.style.background=
+    "conic-gradient("+gradients.join(",")+")";
+
+  wheel.innerHTML="";
+
+  data.forEach((p,i)=>{
+    const label=document.createElement("div");
+
+    label.textContent=p.prize_name+" ("+(p.quantity??0)+")";;
+
+    label.style.cssText=`
+      position:absolute;
+      width:48%;
+      height:28px;
+      left:26%;
+      top:50%;
+      margin-top:-14px;
+      transform:rotate(${i*angle+angle/2}deg) translateY(-85px);
+      transform-origin:center;
+      color:white;
+      font-size:12px;
+      font-weight:bold;
+      text-align:center;
+      text-shadow:1px 1px 3px #000;
+      overflow:hidden;
+      white-space:nowrap;
+    `;
+
+    wheel.appendChild(label);
+  });
+
   document.getElementById("wheelMessage").textContent=
     "🎁 الجوائز المتاحة: "+data.map(p=>p.prize_name).join(" - ");
-}
-
-document.getElementById("spinWheelButton").addEventListener("click",function(){
-
-  if(wheelIsSpinning) return;
-
-  if(!wheelPrizes.length){
-    document.getElementById("wheelMessage").textContent=
-      "لا توجد جوائز متاحة حالياً.";
-    return;
   }
-
-  wheelIsSpinning=true;
-
-  const prizeIndex=Math.floor(Math.random()*wheelPrizes.length);
-  selectedWheelPrize=wheelPrizes[prizeIndex];
-
-  const wheel=document.getElementById("luckyWheel");
-  const segmentAngle=360/wheelPrizes.length;
-  const targetAngle=360-(prizeIndex*segmentAngle+segmentAngle/2);
-  const rotation=360*5+targetAngle;
-
-  wheel.style.transform="rotate("+rotation+"deg)";
-  document.getElementById("spinWheelButton").disabled=true;
-
-  setTimeout(function(){
-
-    document.getElementById("wheelMessage").textContent=
-      "🎉 جائزتك المرشحة: "+selectedWheelPrize.prize_name+
-      " — اطلبها للمراجعة والتأكيد.";
-
-    document.getElementById("claimWheelPrize").style.display="block";
-
-    wheelIsSpinning=false;
-    document.getElementById("spinWheelButton").disabled=false;
-
-  },5200);
-
-});
-
-document.getElementById("claimWheelPrize").addEventListener("click",function(){
-
-  if(!selectedWheelPrize){
-    alert("لف العجلة الأول.");
-    return;
-  }
-
-  const prizeName=selectedWheelPrize.prize_name;
-
-  const message=
-    "السلام عليكم، أريد طلب الجائزة المرشحة من عجلة ملك الباقات 👑\n"+
-    "الجائزة: "+prizeName+"\n"+
-    "أرجو مراجعة الطلب وتأكيد الاستحقاق.";
-
-  const whatsappURL=
-    "https://wa.me/201029842571?text="+encodeURIComponent(message);
-
-  window.open(whatsappURL,"_blank");
-
-});
-  function clearWheelPrizeForm(){
-  document.getElementById("wheelPrizeEditId").value="";
-  document.getElementById("wheelPrizeName").value="";
-  document.getElementById("wheelPrizeSort").value="0";
-  document.getElementById("wheelAdminMessage").textContent="";
-}
 
 async function saveWheelPrize(){
   const id=document.getElementById("wheelPrizeEditId").value;
   const name=document.getElementById("wheelPrizeName").value.trim();
   const sortOrder=Number(document.getElementById("wheelPrizeSort").value)||0;
+  const quantity=Math.max(0,Number(document.getElementById("wheelPrizeQuantity").value)||0);
 
   if(!name){
     document.getElementById("wheelAdminMessage").textContent="اكتب اسم الجائزة أولاً.";
@@ -1528,13 +1510,15 @@ async function saveWheelPrize(){
   if(id){
     result=await db.from("lucky_wheel_prizes").update({
       prize_name:name,
-      sort_order:sortOrder
+sort_order:sortOrder,
+quantity:quantity
     }).eq("id",id);
   }else{
     result=await db.from("lucky_wheel_prizes").insert([{
       prize_name:name,
-      sort_order:sortOrder,
-      active:true
+sort_order:sortOrder,
+quantity:quantity,
+active:true
     }]);
   }
 
@@ -1545,6 +1529,10 @@ async function saveWheelPrize(){
   }
 
   document.getElementById("wheelAdminMessage").textContent="تم حفظ الجائزة بنجاح ✅";
+  document.getElementById("wheelPrizeEditId").value="";
+document.getElementById("wheelPrizeName").value="";
+document.getElementById("wheelPrizeSort").value=0;
+document.getElementById("wheelPrizeQuantity").value=0;
   clearWheelPrizeForm();
   await loadAdminWheelPrizes();
   await loadWheelPrizes();
@@ -1573,13 +1561,15 @@ async function loadAdminWheelPrizes(){
 
     const status=document.createElement("p");
     status.textContent=p.active?"🟢 الجائزة نشطة":"🔴 الجائزة متوقفة";
-
+const quantity=document.createElement("p");
+quantity.textContent="📦 الكمية المتاحة: "+(p.quantity??0);
     const edit=document.createElement("button");
     edit.textContent="✏️ تعديل";
     edit.onclick=()=>{
       document.getElementById("wheelPrizeEditId").value=p.id;
       document.getElementById("wheelPrizeName").value=p.prize_name||"";
       document.getElementById("wheelPrizeSort").value=p.sort_order||0;
+      document.getElementById("wheelPrizeQuantity").value=p.quantity??0;
       document.getElementById("wheelAdminMessage").textContent="أنت تعدل الآن: "+p.prize_name;
     };
 
@@ -1621,7 +1611,7 @@ async function loadAdminWheelPrizes(){
     actions.className="actions";
     actions.append(edit,toggle,del);
 
-    card.append(title,status,actions);
+    card.append(title,status,quantity,actions);;
     box.appendChild(card);
   });
 
