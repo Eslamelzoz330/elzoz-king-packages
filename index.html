@@ -350,6 +350,77 @@ target="_blank" rel="noopener">🛠️ الدعم الفني</a>
 </div>
 
 <div id="packages">جاري تحميل العروض...</div>
+  <!-- 🎡 عجلة حظ ملك الباقات -->
+<section id="luckyWheelSection" class="panel" style="text-align:center;border:1px solid #e2b84b">
+
+<h2 style="color:#e2b84b">🎡 عجلة حظ ملك الباقات</h2>
+
+<p class="muted">
+لف العجلة واكتشف مكافأتك من ملك الباقات 👑
+</p>
+
+<div id="luckyWheelBox" style="
+width:280px;
+height:280px;
+max-width:85vw;
+margin:25px auto;
+position:relative;
+">
+
+<div id="luckyWheel" style="
+width:100%;
+height:100%;
+border-radius:50%;
+border:7px solid #e2b84b;
+background:conic-gradient(
+#e53935 0deg 60deg,
+#1764b5 60deg 120deg,
+#20a66b 120deg 180deg,
+#e2b84b 180deg 240deg,
+#783cb5 240deg 300deg,
+#e65b19 300deg 360deg
+);
+box-shadow:0 0 25px #e2b84b66;
+transition:transform 5s cubic-bezier(.15,.7,.15,1);
+">
+</div>
+
+<div style="
+position:absolute;
+top:-12px;
+left:50%;
+transform:translateX(-50%);
+font-size:30px;
+z-index:2;
+">▼</div>
+
+</div>
+
+<button id="spinWheelButton" style="
+width:85%;
+max-width:280px;
+font-size:19px;
+background:linear-gradient(135deg,#e2b84b,#fff0a0);
+">
+🎡 لف العجلة
+</button>
+
+<p id="wheelMessage" class="muted">
+المكافآت المتاحة تظهر لك قبل اللعب.
+</p>
+<button id="claimWheelPrize" style="
+display:none;
+width:85%;
+max-width:280px;
+margin:12px auto;
+background:#20a66b;
+color:white;
+font-size:18px;
+">
+🎁 اطلب الجائزة على واتساب
+</button>
+</section>
+<!-- نهاية عجلة الحظ -->
   <div class="separator"></div>
 
 <section id="discountSection">
@@ -569,6 +640,9 @@ const WHATSAPP="201029842571";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let allPackages=[];
+  let selectedWheelPrize = null;
+  let wheelPrizes = [];
+let wheelIsSpinning = false;
   
 let allDiscounts=[];
 
@@ -1311,7 +1385,88 @@ box.appendChild(separator);
 box.appendChild(renderSection("mega"));
 }
 
+async function loadWheelPrizes(){
+  const {data,error}=await db
+    .from("lucky_wheel_prizes")
+    .select("*")
+    .eq("active",true)
+    .order("sort_order",{ascending:true});
 
+  if(error){
+    console.error("Wheel Prizes Error:",error);
+    document.getElementById("wheelMessage").textContent=
+      "تعذر تحميل جوائز العجلة.";
+    return;
+  }
+
+  if(!data || !data.length){
+    document.getElementById("wheelMessage").textContent=
+      "لا توجد جوائز متاحة حالياً.";
+    return;
+  }
+
+  wheelPrizes = data;
+
+document.getElementById("wheelMessage").textContent=
+  "🎁 الجوائز المتاحة: "+data.map(p=>p.prize_name).join(" - ");
+  document.getElementById("spinWheelButton").addEventListener("click", function(){
+
+  if(wheelIsSpinning) return;
+
+  if(!wheelPrizes.length){
+    document.getElementById("wheelMessage").textContent =
+      "لا توجد جوائز متاحة حالياً.";
+    return;
+  }
+
+  wheelIsSpinning = true;
+
+  const prizeIndex = Math.floor(Math.random() * wheelPrizes.length);
+  selectedWheelPrize = wheelPrizes[prizeIndex];
+
+  const wheel = document.getElementById("luckyWheel");
+  const segmentAngle = 360 / wheelPrizes.length;
+  const targetAngle = 360 - (prizeIndex * segmentAngle + segmentAngle / 2);
+  const rotation = 360 * 5 + targetAngle;
+
+  wheel.style.transform = "rotate(" + rotation + "deg)";
+
+  document.getElementById("spinWheelButton").disabled = true;
+
+  setTimeout(function(){
+
+    document.getElementById("wheelMessage").textContent =
+      "🎉 جائزتك المرشحة: " + selectedWheelPrize.prize_name +
+      " — اطلبها للمراجعة والتأكيد.";
+
+    document.getElementById("claimWheelPrize").style.display = "block";
+
+    wheelIsSpinning = false;
+    document.getElementById("spinWheelButton").disabled = false;
+
+  }, 5200);
+
+});
+  document.getElementById("claimWheelPrize").addEventListener("click", function(){
+
+  if(!selectedWheelPrize){
+    alert("لف العجلة الأول.");
+    return;
+  }
+
+  const prizeName = selectedWheelPrize.prize_name;
+
+  const message =
+    "السلام عليكم، أريد طلب الجائزة المرشحة من عجلة ملك الباقات 👑\n" +
+    "الجائزة: " + prizeName + "\n" +
+    "أرجو مراجعة الطلب وتأكيد الاستحقاق.";
+
+  const whatsappURL =
+    "https://wa.me/201029842571?text=" + encodeURIComponent(message);
+
+  window.open(whatsappURL, "_blank");
+
+});
 async function loadPackages(){
   say("publicMessage","جاري تحميل العروض...");
 
@@ -1418,6 +1573,7 @@ say("adminMessage",id?"تم تعديل الباقة بنجاح.":"تمت إضا�
 clearForm();
 await loadAdminPackages();
 await loadPackages();
+  loadWheelPrizes();
 }
 
 async function loadAdminPackages(){
@@ -1788,6 +1944,7 @@ async function loadAdminReviews(){
 }
 
 loadPublicSettings();
+  loadWheelPrizes();
   loadDiscounts();
   loadEtisalat();
   loadEtisalatMonthly();
