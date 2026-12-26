@@ -2101,31 +2101,57 @@ async function loadAdminReviews(){
     box.appendChild(card);
   });
 }
+function getTodayDate(){
+  const now = new Date();
+  return now.getFullYear()+"-"+
+    String(now.getMonth()+1).padStart(2,"0")+"-"+
+    String(now.getDate()).padStart(2,"0");
+}
 
-loadPublicSettings();
-  document.getElementById("spinWheelButton").addEventListener("click",function(){
+function checkDailyWheelLimit(){
+  const lastSpin = localStorage.getItem("elzozWheelLastSpinDate");
+  const button = document.getElementById("spinWheelButton");
+  const message = document.getElementById("wheelMessage");
 
-  const wheel=document.getElementById("luckyWheel");
-  const message=document.getElementById("wheelMessage");
-  const claim=document.getElementById("claimWheelPrize");
+  if(lastSpin === getTodayDate()){
+    button.disabled = true;
+    message.textContent = "⛔ استخدمت لفة النهارده، ارجع بكرة ❤️";
+  }
+}
+
+document.getElementById("spinWheelButton").addEventListener("click",function(){
+
+  const wheel = document.getElementById("luckyWheel");
+  const message = document.getElementById("wheelMessage");
+  const claim = document.getElementById("claimWheelPrize");
 
   if(wheelIsSpinning) return;
 
-  wheelIsSpinning=true;
-  this.disabled=true;
-  claim.style.display="none";
-  selectedWheelPrize=null;
+  if(localStorage.getItem("elzozWheelLastSpinDate") === getTodayDate()){
+    message.textContent = "⛔ استخدمت لفة النهارده، ارجع بكرة ❤️";
+    this.disabled = true;
+    return;
+  }
 
-  wheel.style.transform="rotate(1800deg)";
+  localStorage.setItem("elzozWheelLastSpinDate",getTodayDate());
+
+  wheelIsSpinning = true;
+  this.disabled = true;
+  claim.style.display = "none";
+  selectedWheelPrize = null;
+
+  wheel.style.transform = "rotate(1800deg)";
 
   setTimeout(()=>{
-    message.textContent="💔 حظ أوفر المرة القادمة!";
-    wheelIsSpinning=false;
-    document.getElementById("spinWheelButton").disabled=false;
+    message.textContent = "💔 حظ أوفر المرة القادمة!";
+    wheelIsSpinning = false;
+    this.disabled = true;
   },5200);
 
 });
-  loadWheelPrizes();
+loadPublicSettings();
+  
+  loadWheelPrizes().then(checkDailyWheelLimit);
   loadDiscounts();
   loadEtisalat();
   loadEtisalatMonthly();
