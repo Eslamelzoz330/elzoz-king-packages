@@ -36,6 +36,22 @@ box-shadow:0 5px 18px #0008;
 .support-button:active{
 transform:scale(.96);
 }
+  /* زر عجلة الحظ العائم */
+.wheel-float-button{
+position:fixed;
+bottom:18px;
+left:15px;
+z-index:9999;
+background:linear-gradient(135deg,#e2b84b,#a87912);
+color:#111;
+padding:13px 19px;
+border-radius:30px;
+text-decoration:none;
+font-weight:bold;
+font-size:14px;
+border:1px solid #fff0a0;
+box-shadow:0 5px 18px #0008;
+}
 body{
 
 margin:0;
@@ -331,6 +347,7 @@ color:#a9bed8!important;
 <a class="support-button"
 href="https://wa.me/201029842571?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%A7%D9%84%D8%AF%D8%B9%D9%85%20%D8%A7%D9%84%D9%81%D9%86%D9%8A"
 target="_blank" rel="noopener">🛠️ الدعم الفني</a>
+  <a class="wheel-float-button" href="#luckyWheelSection">🎡 عجلة الحظ</a>
 <header>
 <h1 id="siteTitle" onclick="adminTap()" style="cursor:pointer">👑 ملك الباقات</h1>
 <p id="siteSubtitle">Eslam Elzoz</p>
@@ -1385,7 +1402,7 @@ box.appendChild(separator);
 box.appendChild(renderSection("mega"));
 }
 
-async function loadWheelPrizes(){
+  async function loadWheelPrizes(){
   const {data,error}=await db
     .from("lucky_wheel_prizes")
     .select("*")
@@ -1393,7 +1410,6 @@ async function loadWheelPrizes(){
     .order("sort_order",{ascending:true});
 
   if(error){
-    console.error("Wheel Prizes Error:",error);
     document.getElementById("wheelMessage").textContent=
       "تعذر تحميل جوائز العجلة.";
     return;
@@ -1405,66 +1421,68 @@ async function loadWheelPrizes(){
     return;
   }
 
-  wheelPrizes = data;
+  wheelPrizes=data;
 
-document.getElementById("wheelMessage").textContent=
-  "🎁 الجوائز المتاحة: "+data.map(p=>p.prize_name).join(" - ");
-  document.getElementById("spinWheelButton").addEventListener("click", function(){
+  document.getElementById("wheelMessage").textContent=
+    "🎁 الجوائز المتاحة: "+data.map(p=>p.prize_name).join(" - ");
+}
+
+document.getElementById("spinWheelButton").addEventListener("click",function(){
 
   if(wheelIsSpinning) return;
 
   if(!wheelPrizes.length){
-    document.getElementById("wheelMessage").textContent =
+    document.getElementById("wheelMessage").textContent=
       "لا توجد جوائز متاحة حالياً.";
     return;
   }
 
-  wheelIsSpinning = true;
+  wheelIsSpinning=true;
 
-  const prizeIndex = Math.floor(Math.random() * wheelPrizes.length);
-  selectedWheelPrize = wheelPrizes[prizeIndex];
+  const prizeIndex=Math.floor(Math.random()*wheelPrizes.length);
+  selectedWheelPrize=wheelPrizes[prizeIndex];
 
-  const wheel = document.getElementById("luckyWheel");
-  const segmentAngle = 360 / wheelPrizes.length;
-  const targetAngle = 360 - (prizeIndex * segmentAngle + segmentAngle / 2);
-  const rotation = 360 * 5 + targetAngle;
+  const wheel=document.getElementById("luckyWheel");
+  const segmentAngle=360/wheelPrizes.length;
+  const targetAngle=360-(prizeIndex*segmentAngle+segmentAngle/2);
+  const rotation=360*5+targetAngle;
 
-  wheel.style.transform = "rotate(" + rotation + "deg)";
-
-  document.getElementById("spinWheelButton").disabled = true;
+  wheel.style.transform="rotate("+rotation+"deg)";
+  document.getElementById("spinWheelButton").disabled=true;
 
   setTimeout(function(){
 
-    document.getElementById("wheelMessage").textContent =
-      "🎉 جائزتك المرشحة: " + selectedWheelPrize.prize_name +
+    document.getElementById("wheelMessage").textContent=
+      "🎉 جائزتك المرشحة: "+selectedWheelPrize.prize_name+
       " — اطلبها للمراجعة والتأكيد.";
 
-    document.getElementById("claimWheelPrize").style.display = "block";
+    document.getElementById("claimWheelPrize").style.display="block";
 
-    wheelIsSpinning = false;
-    document.getElementById("spinWheelButton").disabled = false;
+    wheelIsSpinning=false;
+    document.getElementById("spinWheelButton").disabled=false;
 
-  }, 5200);
+  },5200);
 
 });
-  document.getElementById("claimWheelPrize").addEventListener("click", function(){
+
+document.getElementById("claimWheelPrize").addEventListener("click",function(){
 
   if(!selectedWheelPrize){
     alert("لف العجلة الأول.");
     return;
   }
 
-  const prizeName = selectedWheelPrize.prize_name;
+  const prizeName=selectedWheelPrize.prize_name;
 
-  const message =
-    "السلام عليكم، أريد طلب الجائزة المرشحة من عجلة ملك الباقات 👑\n" +
-    "الجائزة: " + prizeName + "\n" +
+  const message=
+    "السلام عليكم، أريد طلب الجائزة المرشحة من عجلة ملك الباقات 👑\n"+
+    "الجائزة: "+prizeName+"\n"+
     "أرجو مراجعة الطلب وتأكيد الاستحقاق.";
 
-  const whatsappURL =
-    "https://wa.me/201029842571?text=" + encodeURIComponent(message);
+  const whatsappURL=
+    "https://wa.me/201029842571?text="+encodeURIComponent(message);
 
-  window.open(whatsappURL, "_blank");
+  window.open(whatsappURL,"_blank");
 
 });
 async function loadPackages(){
