@@ -1493,7 +1493,13 @@ box.appendChild(renderSection("mega"));
   document.getElementById("wheelMessage").textContent=
     "🎁 الجوائز المتاحة: "+data.map(p=>p.prize_name).join(" - ");
   }
-
+function clearWheelPrizeForm(){
+  document.getElementById("wheelPrizeEditId").value="";
+  document.getElementById("wheelPrizeName").value="";
+  document.getElementById("wheelPrizeSort").value=0;
+  document.getElementById("wheelPrizeQuantity").value=0;
+  document.getElementById("wheelAdminMessage").textContent="";
+    }
 async function saveWheelPrize(){
   const id=document.getElementById("wheelPrizeEditId").value;
   const name=document.getElementById("wheelPrizeName").value.trim();
@@ -2097,6 +2103,28 @@ async function loadAdminReviews(){
 }
 
 loadPublicSettings();
+  document.getElementById("spinWheelButton").addEventListener("click",function(){
+
+  const wheel=document.getElementById("luckyWheel");
+  const message=document.getElementById("wheelMessage");
+  const claim=document.getElementById("claimWheelPrize");
+
+  if(wheelIsSpinning) return;
+
+  wheelIsSpinning=true;
+  this.disabled=true;
+  claim.style.display="none";
+  selectedWheelPrize=null;
+
+  wheel.style.transform="rotate(1800deg)";
+
+  setTimeout(()=>{
+    message.textContent="💔 حظ أوفر المرة القادمة!";
+    wheelIsSpinning=false;
+    document.getElementById("spinWheelButton").disabled=false;
+  },5200);
+
+});
   loadWheelPrizes();
   loadDiscounts();
   loadEtisalat();
