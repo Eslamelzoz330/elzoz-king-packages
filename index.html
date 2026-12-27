@@ -2132,6 +2132,7 @@ function checkDailyWheelLimit(){
     message.textContent = "⛔ خلصت محاولاتك الثلاثة، ارجع بكرة ❤️";
   }else{
     button.disabled = false;
+    button.textContent = "لف العجلة (" + (3 - count) + ")";
   }
 }
 
@@ -2218,7 +2219,16 @@ wheel.style.transform = "rotate(" + (currentRotation + extraRotation) + "deg)";
     }
 
     wheelIsSpinning = false;
-    this.disabled = true;
+
+let remaining = 3 - spinCount;
+
+if(remaining > 0){
+  this.disabled = false;
+  this.textContent = "لف العجلة (" + remaining + ")";
+}else{
+  this.disabled = true;
+  this.textContent = "انتهت المحاولات (0)";
+}
 
   },5200);
 
