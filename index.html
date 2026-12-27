@@ -2159,6 +2159,7 @@ let spinCount = Number(localStorage.getItem("elzozWheelSpinCount") || 0);
 if(spinCount >= 3){
   message.textContent = "⛔ خلصت محاولاتك الثلاثة، ارجع بكرة ❤️";
   this.disabled = true;
+  this.textContent = "انتهت المحاولات (0)";
   return;
 }
 
