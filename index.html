@@ -2169,7 +2169,7 @@ document.getElementById("spinWheelButton").addEventListener("click",function(){
   
 const won = Math.random() < 0.5;
 
-const targetIndex = Math.floor(Math.random() * wheelPrizes.length);
+const targetIndex = won ? winIndex : loseIndex;
 
 selectedWheelPrize = won
   ? {prize_name:"خصم 10% على باقة"}
