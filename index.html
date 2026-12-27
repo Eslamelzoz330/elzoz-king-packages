@@ -2115,13 +2115,23 @@ function getTodayDate(){
 }
 
 function checkDailyWheelLimit(){
-  const lastSpin = localStorage.getItem("elzozWheelLastSpinDate");
+  const today = getTodayDate();
+  const savedDate = localStorage.getItem("elzozWheelSpinCountDate");
+
+  if(savedDate !== today){
+    localStorage.setItem("elzozWheelSpinCountDate",today);
+    localStorage.setItem("elzozWheelSpinCount","0");
+  }
+
+  const count = Number(localStorage.getItem("elzozWheelSpinCount") || 0);
   const button = document.getElementById("spinWheelButton");
   const message = document.getElementById("wheelMessage");
 
-  if(lastSpin === getTodayDate()){
+  if(count >= 3){
     button.disabled = true;
-    message.textContent = "⛔ استخدمت لفة النهارده، ارجع بكرة ❤️";
+    message.textContent = "⛔ خلصت محاولاتك الثلاثة، ارجع بكرة ❤️";
+  }else{
+    button.disabled = false;
   }
 }
 
@@ -2134,11 +2144,21 @@ document.getElementById("spinWheelButton").addEventListener("click",function(){
 
   if(wheelIsSpinning) return;
 
-  if(localStorage.getItem("elzozWheelLastSpinDate") === getTodayDate()){
-    message.textContent = "⛔ استخدمت لفة النهارده، ارجع بكرة ❤️";
-    this.disabled = true;
-    return;
-  }
+  const today = getTodayDate();
+const savedDate = localStorage.getItem("elzozWheelSpinCountDate");
+
+if(savedDate !== today){
+  localStorage.setItem("elzozWheelSpinCountDate",today);
+  localStorage.setItem("elzozWheelSpinCount","0");
+}
+
+let spinCount = Number(localStorage.getItem("elzozWheelSpinCount") || 0);
+
+if(spinCount >= 3){
+  message.textContent = "⛔ خلصت محاولاتك الثلاثة، ارجع بكرة ❤️";
+  this.disabled = true;
+  return;
+}
 
   if(!wheelPrizes || wheelPrizes.length === 0){
     message.textContent = "لا توجد خانات متاحة حالياً.";
@@ -2160,7 +2180,10 @@ document.getElementById("spinWheelButton").addEventListener("click",function(){
     return;
   }
 
-  localStorage.setItem("elzozWheelLastSpinDate",getTodayDate());
+  spinCount++;
+
+localStorage.setItem("elzozWheelSpinCount",spinCount);
+localStorage.setItem("elzozWheelSpinCountDate",today);
 
   wheelIsSpinning = true;
   this.disabled = true;
