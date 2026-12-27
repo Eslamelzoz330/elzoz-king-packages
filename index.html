@@ -1444,16 +1444,20 @@ box.appendChild(renderSection("mega"));
     return;
   }
 
-  wheelPrizes=data;
+  wheelPrizes=[
+  ...data,
+  {prize_name:"خصم 10% على باقة",quantity:"متاح"},
+  {prize_name:"حظ أوفر المرة القادمة",quantity:"متاح"}
+];
 
   const colors=[
     "#e53935","#1764b5","#20a66b",
     "#b8860b","#783cb5","#e65b19"
   ];
 
-  const angle=360/data.length;
+  const angle=360/wheelPrizes.length;
 
-  const gradients=data.map((p,i)=>{
+  const gradients=wheelPrizes.map((p,i)=>{
     const start=i*angle;
     const end=(i+1)*angle;
     return colors[i%colors.length]+" "+start+"deg "+end+"deg";
@@ -1464,7 +1468,7 @@ box.appendChild(renderSection("mega"));
 
   wheel.innerHTML="";
 
-  data.forEach((p,i)=>{
+  wheelPrizes.forEach((p,i)=>{
     const label=document.createElement("div");
 
     label.textContent=p.prize_name+" ("+(p.quantity??0)+")";;
@@ -1491,7 +1495,7 @@ box.appendChild(renderSection("mega"));
   });
 
   document.getElementById("wheelMessage").textContent=
-    "🎁 الجوائز المتاحة: "+data.map(p=>p.prize_name).join(" - ");
+    "🎁 الجوائز المتاحة: wheelPrizes.map(p=>p.prize_name)".join(" - ");
   }
 function clearWheelPrizeForm(){
   document.getElementById("wheelPrizeEditId").value="";
@@ -2162,20 +2166,22 @@ document.getElementById("spinWheelButton").addEventListener("click",function(){
   selectedWheelPrize = null;
 
   // اختيار عشوائي: 50% فوز و50% خسارة
-  const won = Math.random() < 0.5;
-  const targetIndex = won ? winIndex : loseIndex;
+  
+const won = Math.random() < 0.5;
 
-  selectedWheelPrize = won
-    ? {prize_name:"خصم 10% على باقة"}
-    : null;
+const targetIndex = Math.floor(Math.random() * wheelPrizes.length);
 
-  const angle = 360 / wheelPrizes.length;
-  const targetAngle = 360 - (targetIndex * angle + angle / 2);
-  const currentRotation = 1800;
-  const extraRotation = 360 * 5 + targetAngle;
+selectedWheelPrize = won
+  ? {prize_name:"خصم 10% على باقة"}
+  : null;
 
-  wheel.style.transition = "transform 5s cubic-bezier(.15,.75,.15,1)";
-  wheel.style.transform = "rotate(" + (currentRotation + extraRotation) + "deg)";
+const angle = 360 / wheelPrizes.length;
+const targetAngle = 360 - (targetIndex * angle + angle / 2);
+const currentRotation = 1800;
+const extraRotation = 360 * 5 + targetAngle;
+
+wheel.style.transition = "transform 5s cubic-bezier(.15,.75,.15,1)";
+wheel.style.transform = "rotate(" + (currentRotation + extraRotation) + "deg)";
 
   setTimeout(()=>{
     if(won){
