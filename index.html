@@ -2119,6 +2119,7 @@ function checkDailyWheelLimit(){
   }
 }
 
+  
 document.getElementById("spinWheelButton").addEventListener("click",function(){
 
   const wheel = document.getElementById("luckyWheel");
@@ -2133,6 +2134,26 @@ document.getElementById("spinWheelButton").addEventListener("click",function(){
     return;
   }
 
+  if(!wheelPrizes || wheelPrizes.length === 0){
+    message.textContent = "لا توجد خانات متاحة حالياً.";
+    return;
+  }
+
+  // البحث عن خانة خصم 10% وخانة حظ أوفر
+  const winIndex = wheelPrizes.findIndex(p =>
+    p.prize_name.includes("10%")
+  );
+
+  const loseIndex = wheelPrizes.findIndex(p =>
+    p.prize_name.includes("حظ أوفر")
+  );
+
+  if(winIndex === -1 || loseIndex === -1){
+    message.textContent =
+      "تأكد من وجود خانة خصم 10% وخانة حظ أوفر ضمن الجوائز.";
+    return;
+  }
+
   localStorage.setItem("elzozWheelLastSpinDate",getTodayDate());
 
   wheelIsSpinning = true;
@@ -2140,15 +2161,53 @@ document.getElementById("spinWheelButton").addEventListener("click",function(){
   claim.style.display = "none";
   selectedWheelPrize = null;
 
-  wheel.style.transform = "rotate(1800deg)";
+  // اختيار عشوائي: 50% فوز و50% خسارة
+  const won = Math.random() < 0.5;
+  const targetIndex = won ? winIndex : loseIndex;
+
+  selectedWheelPrize = won
+    ? {prize_name:"خصم 10% على باقة"}
+    : null;
+
+  const angle = 360 / wheelPrizes.length;
+  const targetAngle = 360 - (targetIndex * angle + angle / 2);
+  const currentRotation = 1800;
+  const extraRotation = 360 * 5 + targetAngle;
+
+  wheel.style.transition = "transform 5s cubic-bezier(.15,.75,.15,1)";
+  wheel.style.transform = "rotate(" + (currentRotation + extraRotation) + "deg)";
 
   setTimeout(()=>{
-    message.textContent = "💔 حظ أوفر المرة القادمة!";
+    if(won){
+      message.textContent =
+        "🎉 مبروك! كسبت خصم 10% على باقة من اختيارك 👑";
+      claim.style.display = "block";
+    }else{
+      message.textContent = "💔 حظ أوفر المرة القادمة!";
+      claim.style.display = "none";
+    }
+
     wheelIsSpinning = false;
     this.disabled = true;
+
   },5200);
 
 });
+
+document.getElementById("claimWheelPrize").addEventListener("click",function(){
+
+  const phone = "201029842571";
+  const message =
+    "السلام عليكم، كسبت خصم 10% من عجلة حظ ملك الباقات 👑 وأريد طلب الخصم على باقة.";
+
+  window.open(
+    "https://wa.me/" + phone + "?text=" + encodeURIComponent(message),
+    "_blank"
+  );
+
+});
+
+
 loadPublicSettings();
   
   loadWheelPrizes().then(checkDailyWheelLimit);
