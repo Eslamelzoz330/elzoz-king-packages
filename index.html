@@ -2129,6 +2129,7 @@ function checkDailyWheelLimit(){
 
   if(count >= 3){
     button.disabled = true;
+    button.textContent = "انتهت المحاولات (0)";
     message.textContent = "⛔ خلصت محاولاتك الثلاثة، ارجع بكرة ❤️";
   }else{
     button.disabled = false;
