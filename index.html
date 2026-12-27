@@ -1471,19 +1471,21 @@ box.appendChild(renderSection("mega"));
   wheelPrizes.forEach((p,i)=>{
     const label=document.createElement("div");
 
-    label.textContent=p.prize_name+" ("+(p.quantity??0)+")";;
-
+    label.textContent =
+  p.prize_name.includes("10%") ? "خصم 10%" :
+  p.prize_name.includes("حظ أوفر") ? "حظ أوفر" :
+  p.prize_name.substring(0,14);
     label.style.cssText=`
       position:absolute;
-      width:48%;
+      width:38%;
       height:28px;
-      left:26%;
+      left:31%;
       top:50%;
       margin-top:-14px;
       transform:rotate(${i*angle+angle/2}deg) translateY(-85px);
       transform-origin:center;
       color:white;
-      font-size:9px;
+      font-size:8px;
       font-weight:bold;
       text-align:center;
       text-shadow:1px 1px 3px #000;
